@@ -1,1 +1,7 @@
-{"apiVersion":1,"id":"hello-world","name":"Hello World","version":"0.1.0","icon":"globe"}
+{
+  "apiVersion": 1,
+  "id": "hello-world",
+  "name": "Hello World",
+  "version": "0.1.0",
+  "icon": "globe"
+}
