@@ -1,0 +1,25 @@
+#!/usr/bin/env python3
+"""Hello World example personal plugin for Noir Shell.
+
+Minimal adapter: ignores the request and always answers with one title.
+Shows the whole adapter protocol in ~20 lines:
+
+- read one JSON object from stdin: {"apiVersion": 1, "action": "<id>"}
+- write one JSON object to stdout: {"title", "detail"?, "actions"?}
+- stderr is discarded by the host, so print() debugging goes nowhere
+"""
+import json
+import sys
+
+
+def main():
+    try:
+        json.load(sys.stdin)
+    except (ValueError, UnicodeDecodeError):
+        pass
+    print(json.dumps({"title": "Hello, world!"}))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
