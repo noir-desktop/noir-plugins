@@ -1,6 +1,6 @@
 # Noir Plugins
 
-Personal plugins for [Noir Shell](https://github.com/noir-desktop/noir-shell).
+Plugins for [Noir Shell](https://github.com/noir-desktop/noir-shell).
 
 ## Plugins
 
