@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/noir-desktop/noir-plugins/compare/v0.3.0...v0.3.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **ai-usage:** restore shared Noir UI icons ([1c8bf9d](https://github.com/noir-desktop/noir-plugins/commit/1c8bf9d37089e1e573716725e938297f55e06f05)), closes [#4](https://github.com/noir-desktop/noir-plugins/issues/4)
+
 ## [0.3.0](https://github.com/noir-desktop/noir-plugins/compare/v0.2.0...v0.3.0) (2026-12-18)
 
 
