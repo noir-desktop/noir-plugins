@@ -11,6 +11,7 @@ Noir Shell users who want a custom bar widget often dig through host internals t
 | Plugin | ID | Description |
 | --- | --- | --- |
 | `hello-world` | `local.hello-world` | Minimal Python adapter returning a static greeting, showing the `apiVersion: 1` protocol in 25 lines. |
+| `ai-usage` | `local.ai-usage` | AI provider quota, resets, and usage windows for Claude, Codex, Antigravity, and Muse. |
 | `pomodoro` | `local.pomodoro` | Focus sessions, short and long breaks, and standalone countdown timers. |
 
 ## Install
@@ -43,6 +44,21 @@ Click the Pomodoro bar icon to open the panel. Start a 25-minute focus session, 
 
 Select **Timer** for a countdown of 5, 10, or 30 minutes. Selecting Timer or Pomodoro replaces the current countdown. The horizontal bar shows the running countdown. The panel shows the remaining time inside a circular progress indicator, including while paused. The plugin saves state between shell restarts and sends a desktop notification when a phase ends, if `notify-send` is available.
 
+### AI Usage
+
+Install `ai-usage` using the same symlink procedure, then enable **AI Usage** in the Plugins settings. It requires Noir Shell with native QML plugin support, curl 7.84 or newer, and flock from util-linux. Antigravity and Muse also require their respective CLI programs.
+
+Open the bar item to view quota windows, time until reset, usage pace and extra usage. Select a provider in the panel or middle-click the bar item to cycle providers. The refresh button respects provider cooldowns.
+
+Configure the plugin in `$XDG_CONFIG_HOME/noir-shell/ai-usage.json` (default `~/.config/noir-shell/ai-usage.json`). Existing `ai_usage` settings in the shell config are used as fallback.
+
+| Key | Default |
+| --- | --- |
+| `show_codex`, `show_agy`, `show_muse` | `true` |
+| `bar_provider` | `"claude"` |
+| `poll_minutes` | `5` (2 to 60) |
+| `claude_user_agent` | `"claude-cli/2.1.281 (external, cli)"` |
+
 ### Hello World
 
 Test `hello-world` directly from the terminal before enabling it in the shell:
@@ -62,6 +78,12 @@ To build your own plugin, create a folder named `<id>` (lowercase letters, digit
 1. `manifest.json` with `apiVersion` (`1`), `id` (matching the folder name), `name`, `version`, mandatory `icon` (a shipped Noir Shell icon name), optional `refreshSeconds` (`30` to `3600`), and optional `background` (boolean, requires `refreshSeconds`).
 2. A user-owned executable named `run` (`chmod +x run`). It reads one JSON object from `stdin` (`{"apiVersion": 1, "action": "refresh"}`) and writes one JSON object to `stdout` (`{"title": "..."}`, with optional `detail`, up to four `actions`, and optional `deadlineMs` in Unix milliseconds, and the optional `durationMs` and `remainingMs` pair for circular progress). The host discards `stderr`, enforces a 5-second timeout per run, and caps `stdout` at 32 KiB.
 
+### Native QML plugins
+
+For a long-running service or custom panel, set `kind` to `"qml"` in the manifest and provide `Plugin.qml` in the plugin folder. The host instantiates it once when enabled and destroys it when disabled. Declare the required properties `pluginVersion` (string), `theme` (var), and `configDir` (string).
+
+Expose optional `barIcon`, `barText`, `barColor`, `barProgress` (0 to 1), `barOpacity`, `barDescription`, and `tooltipRows` for the bar. A `cycle(step)` method supports middle-click and arrow-key cycling. Expose `panelWidth` and `panelComponent` (a QML Component containing the panel body) for the panel. The host provides `panelOpen` if the body declares it. Use the supplied theme object for colors.
+
 ## Security
 
 `hello-world/run` reads JSON from `stdin` without acting on it and writes `{"title": "Hello, world!"}` to `stdout`. It makes no network calls, writes no files, and spawns no subprocesses.
@@ -70,9 +92,11 @@ In Noir Shell, plugins are local executables that run with your user permissions
 
 Pomodoro stores its countdown state in SQLite under `$XDG_STATE_HOME/noir-shell/pomodoro/` (default `~/.local/state/noir-shell/pomodoro/`). It makes no network calls. It invokes `notify-send` with fixed arguments through the local desktop notification service on completion. The shell must be running and the plugin enabled to deliver timely notifications.
 
+AI Usage is a native QML plugin. It runs in the shell process only while enabled. It reads Claude credentials from `~/.claude/.credentials.json` and polls `https://api.anthropic.com/api/oauth/usage`. Codex credentials come from `~/.codex/auth.json` and requests go to `https://chatgpt.com/backend-api/wham/usage`. Tokens and account IDs are passed to curl through stdin and kept out of logs and process arguments. Antigravity and Muse use fixed CLI commands for their own usage data. Their authentication remains with those CLIs. Quickshell cache files hold normalized usage and cooldown timestamps. Flock coordinates concurrent polling. HTTP 429 responses respect Retry-After, and requests have timeouts.
+
 ## Contributing
 
-Run the adapter tests with `python3 -m unittest discover -s tests`.
+Run the adapter tests with `python3 -m unittest discover -s tests`. Run the AI Usage logic tests with `QT_QPA_PLATFORM=offscreen qmltestrunner -input ai-usage/tests`.
 
 Issues and pull requests are welcome. Before opening a PR for a new plugin, verify that `manifest.json` matches your folder name and test `./<plugin>/run` from the terminal with `{"apiVersion":1,"action":"refresh"}` on `stdin`.
 
