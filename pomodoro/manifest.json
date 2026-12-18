@@ -1,0 +1,9 @@
+{
+  "apiVersion": 1,
+  "id": "pomodoro",
+  "name": "Pomodoro",
+  "version": "0.1.0",
+  "icon": "orbit",
+  "refreshSeconds": 30,
+  "background": true
+}

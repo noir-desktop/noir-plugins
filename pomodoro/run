@@ -1,0 +1,31 @@
+#!/usr/bin/env python3
+"""Noir Shell JSON adapter entry point."""
+
+import json
+import sqlite3
+import sys
+
+from pomodoro import ACTIONS, invoke
+
+
+def main():
+    try:
+        request = json.load(sys.stdin)
+        if (
+            not isinstance(request, dict)
+            or type(request.get("apiVersion")) is not int
+            or request["apiVersion"] != 1
+        ):
+            raise ValueError("Unsupported request")
+        action = request.get("action")
+        if not isinstance(action, str) or action not in ACTIONS:
+            raise ValueError("Unknown action")
+        print(json.dumps(invoke(action)))
+    except (ValueError, TypeError, OSError, sqlite3.Error):
+        print("Pomodoro request failed", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
