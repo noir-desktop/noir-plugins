@@ -31,22 +31,25 @@ ACTIONS = {
 }
 
 
-def clock(milliseconds):
-    seconds = (milliseconds + 999) // 1000
-    return f"{seconds // 60:02}:{seconds % 60:02}"
-
-
 @dataclass
 class State:
     mode: str = "focus"
     remaining: int = DURATIONS["focus"]
     deadline: int = 0
     completed: int = 0
+    total: int = 0
+
+    def __post_init__(self):
+        # Old databases predate the total field. Focus durations are fixed;
+        # a previously paused custom timer can only recover its remaining time.
+        if not self.total:
+            self.total = DURATIONS.get(self.mode, self.remaining)
 
     def select(self, mode):
         self.mode = mode
         self.deadline = 0
         self.remaining = DURATIONS.get(mode, 0)
+        self.total = self.remaining
 
     def advance(self, finished):
         if self.mode == "focus":
@@ -71,6 +74,7 @@ class State:
     def apply(self, action, now):
         if action in PRESETS and self.mode == "timer" and not self.deadline:
             self.remaining = PRESETS[action] * MINUTE
+            self.total = self.remaining
             self.deadline = now + self.remaining
         elif action in {"start", "resume"} and not self.deadline and self.remaining:
             self.deadline = now + self.remaining
@@ -93,7 +97,7 @@ class State:
             title = label
             controls = [("pause", "Pause"), ("reset", "Reset")]
         elif self.remaining:
-            title = f"{label} · {clock(self.remaining)}"
+            title = label
             controls = (
                 [("resume", "Resume")]
                 if self.mode == "timer" or self.remaining < DURATIONS[self.mode]
@@ -128,6 +132,9 @@ class State:
         }
         if self.deadline:
             response["deadlineMs"] = self.deadline
+        if self.total:
+            response["durationMs"] = self.total
+            response["remainingMs"] = min(self.total, self.remaining)
         return response
 
 

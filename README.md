@@ -41,7 +41,7 @@ Rescan and enable **Pomodoro**.
 
 Click the Pomodoro bar icon to open the panel. Start a 25-minute focus session, take a 5-minute break, or take a 15-minute break after four completed focus sessions. Start each phase manually. Pause, resume, reset, or skip the current phase using the panel controls.
 
-Select **Timer** for a countdown of 5, 10, or 30 minutes. Selecting Timer or Pomodoro replaces the current countdown. The horizontal bar shows the running countdown. The plugin saves state between shell restarts and sends a desktop notification when a phase ends, if `notify-send` is available.
+Select **Timer** for a countdown of 5, 10, or 30 minutes. Selecting Timer or Pomodoro replaces the current countdown. The horizontal bar shows the running countdown. The panel shows the remaining time inside a circular progress indicator, including while paused. The plugin saves state between shell restarts and sends a desktop notification when a phase ends, if `notify-send` is available.
 
 ### Hello World
 
@@ -60,7 +60,7 @@ Expected output:
 To build your own plugin, create a folder named `<id>` (lowercase letters, digits, and dashes) with two files:
 
 1. `manifest.json` with `apiVersion` (`1`), `id` (matching the folder name), `name`, `version`, mandatory `icon` (a shipped Noir Shell icon name), optional `refreshSeconds` (`30` to `3600`), and optional `background` (boolean, requires `refreshSeconds`).
-2. A user-owned executable named `run` (`chmod +x run`). It reads one JSON object from `stdin` (`{"apiVersion": 1, "action": "refresh"}`) and writes one JSON object to `stdout` (`{"title": "..."}`, with optional `detail`, up to four `actions`, and optional `deadlineMs` in Unix milliseconds). The host discards `stderr`, enforces a 5-second timeout per run, and caps `stdout` at 32 KiB.
+2. A user-owned executable named `run` (`chmod +x run`). It reads one JSON object from `stdin` (`{"apiVersion": 1, "action": "refresh"}`) and writes one JSON object to `stdout` (`{"title": "..."}`, with optional `detail`, up to four `actions`, and optional `deadlineMs` in Unix milliseconds, and the optional `durationMs` and `remainingMs` pair for circular progress). The host discards `stderr`, enforces a 5-second timeout per run, and caps `stdout` at 32 KiB.
 
 ## Security
 

@@ -29,6 +29,28 @@ class PomodoroTest(unittest.TestCase):
         self.assertEqual(state.remaining, 1500000)
         self.assertEqual(state.deadline, 0)
 
+    def test_progress_keeps_total_when_paused_and_resumed(self):
+        state = pomodoro.State()
+        self.assertEqual(state.response()["durationMs"], 1500000)
+        state.apply("timer", 1000)
+        self.assertNotIn("durationMs", state.response())
+        state.apply("timer-10", 1000)
+        state.apply("pause", 301000)
+        paused = state.response()
+        self.assertEqual(paused["durationMs"], 600000)
+        self.assertEqual(paused["remainingMs"], 300000)
+        state = pomodoro.State(**vars(state))
+        state.apply("resume", 401000)
+        self.assertEqual(state.response()["durationMs"], 600000)
+        self.assertEqual(state.response()["deadlineMs"], 701000)
+
+    def test_old_state_recovers_duration(self):
+        old = pomodoro.State(mode="focus", remaining=300000, deadline=0, completed=2)
+        self.assertEqual(old.response()["durationMs"], 1500000)
+        self.assertEqual(old.response()["remainingMs"], 300000)
+        old_timer = pomodoro.State(mode="timer", remaining=200000, deadline=0)
+        self.assertEqual(old_timer.response()["durationMs"], 200000)
+
     def test_four_focus_sessions(self):
         state = pomodoro.State()
         now = 1000
