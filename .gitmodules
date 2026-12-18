@@ -1,0 +1,3 @@
+[submodule "vendor/noir-ui"]
+  path = vendor/noir-ui
+  url = https://github.com/noir-desktop/noir-ui.git

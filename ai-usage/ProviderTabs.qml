@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Controls as Controls
 import QtQuick.Layouts
 import "lib/usage.js" as UsageLogic
+import "../vendor/noir-ui/qml" as NoirUi
 
 RowLayout {
   id: root
@@ -68,6 +69,13 @@ RowLayout {
 
           anchors.centerIn: parent
           spacing: 8
+
+          NoirUi.Icon {
+            Layout.preferredWidth: 16
+            Layout.preferredHeight: 16
+            name: UsageLogic.providerIcon(tab.modelData)
+            tint: tab.tint
+          }
 
           Text {
             text: tab.text

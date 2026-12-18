@@ -5,6 +5,7 @@ import QtQuick.Controls as Controls
 import QtQuick.Layouts
 import Quickshell
 import "lib/usage.js" as UsageLogic
+import "../vendor/noir-ui/qml" as NoirUi
 
 ColumnLayout {
   id: root
@@ -42,22 +43,37 @@ ColumnLayout {
 
   component ActionButton: Controls.AbstractButton {
     id: button
+    property string iconName: ""
     implicitHeight: 30
-    implicitWidth: label.implicitWidth + 24
+    implicitWidth: label.implicitWidth + 24 + (iconName ? 22 : 0)
     focusPolicy: Qt.StrongFocus
     Accessible.role: Accessible.Button
     Accessible.name: text
     Keys.onReturnPressed: clicked()
     Keys.onEnterPressed: clicked()
     HoverHandler { cursorShape: button.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor }
-    contentItem: Text {
-      id: label
-      text: button.text
-      color: button.enabled ? root.theme.foreground : root.theme.mutedForeground
-      font.family: "Inter"
-      font.pixelSize: 12
-      horizontalAlignment: Text.AlignHCenter
-      verticalAlignment: Text.AlignVCenter
+    contentItem: Item {
+      implicitWidth: label.implicitWidth + (button.iconName ? 22 : 0)
+
+      Row {
+        anchors.centerIn: parent
+        spacing: 6
+
+        NoirUi.Icon {
+          visible: button.iconName !== ""
+          name: button.iconName
+          tint: root.theme.mutedForeground
+        }
+
+        Text {
+          id: label
+          text: button.text
+          color: button.enabled ? root.theme.foreground : root.theme.mutedForeground
+          font.family: "Inter"
+          font.pixelSize: 12
+          verticalAlignment: Text.AlignVCenter
+        }
+      }
     }
     background: Rectangle {
       radius: 6
@@ -77,6 +93,12 @@ ColumnLayout {
 
   RowLayout {
     Layout.fillWidth: true
+    NoirUi.Icon {
+      Layout.preferredWidth: 16
+      Layout.preferredHeight: 16
+      name: UsageLogic.providerIcon(root.service.barProvider)
+      tint: root.theme.primary
+    }
     Text {
       Layout.fillWidth: true
       text: UsageLogic.providerName(root.service.barProvider) + (root.provider.plan ? " · " + root.provider.plan : "")
@@ -89,11 +111,13 @@ ColumnLayout {
     }
     ActionButton {
       text: qsTr("Refresh")
+      iconName: "refresh-cw"
       enabled: root.service.canManualRefresh && !root.service.busy
       onClicked: root.service.refresh(true)
     }
     ActionButton {
       text: qsTr("Settings")
+      iconName: "settings"
       onClicked: Quickshell.execDetached(["xdg-open", root.service.settingsPath])
     }
   }
