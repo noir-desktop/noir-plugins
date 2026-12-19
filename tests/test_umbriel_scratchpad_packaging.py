@@ -25,11 +25,7 @@ class UmbrielScratchpadPackagingTest(unittest.TestCase):
         used = set()
         for path in (PLUGIN / "Plugin.qml", PLUGIN / "ScratchpadPanel.qml"):
             used |= set(ICON_NAME_RE.findall(path.read_text()))
-        missing = sorted(
-            name
-            for name in used
-            if not list(PLUGIN.rglob(f"{name}.svg"))
-        )
+        missing = sorted(name for name in used if not list(PLUGIN.rglob(f"{name}.svg")))
         self.assertEqual(missing, [])
 
 

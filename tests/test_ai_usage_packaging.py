@@ -21,7 +21,9 @@ class AiUsagePackagingTest(unittest.TestCase):
         offenders = []
         for path in sorted(PLUGIN.rglob("*.qml")):
             for target in IMPORT_RE.findall(path.read_text()):
-                if target.startswith(".") and not (path.parent / target).resolve().is_relative_to(PLUGIN):
+                if target.startswith(".") and not (
+                    path.parent / target
+                ).resolve().is_relative_to(PLUGIN):
                     offenders.append(f"{path.name}: {target}")
         self.assertEqual(offenders, [])
 
@@ -29,8 +31,9 @@ class AiUsagePackagingTest(unittest.TestCase):
         used = set(ICON_NAME_RE.findall((PLUGIN / "UsagePanel.qml").read_text()))
         used |= set(ICON_NAME_RE.findall((PLUGIN / "ProviderTabs.qml").read_text()))
         used |= set(PROVIDER_ICON_RE.findall((PLUGIN / "lib" / "usage.js").read_text()))
-        missing = [name for name in sorted(used)
-                   if not list(PLUGIN.rglob(f"{name}.svg"))]
+        missing = [
+            name for name in sorted(used) if not list(PLUGIN.rglob(f"{name}.svg"))
+        ]
         self.assertEqual(missing, [])
 
 
