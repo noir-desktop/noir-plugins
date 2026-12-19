@@ -123,7 +123,8 @@ function appIconCandidates(appId, title, scratchpadName, home) {
   if (text.indexOf("studio youtube") !== -1) pwaNames.unshift("Studio YouTube");
   if (typeof scratchpadName === "string") {
     if (scratchpadName.toLowerCase() === "discord") pwaNames.push("discord");
-    if (scratchpadName.toLowerCase() === "spotify") pwaNames.push("spotify");
+    if (scratchpadName.toLowerCase() === "spotify") pwaNames.push("spotify-launcher");
+    if (scratchpadName.toLowerCase() === "obsidian") pwaNames.push("obsidian");
   }
   const base = typeof home === "string" && home !== ""
     ? home.replace(/\/$/, "")

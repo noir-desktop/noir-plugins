@@ -94,4 +94,21 @@ TestCase {
     );
     verify(youtube.indexOf("/tmp/test/.local/share/applications/icons/YouTube.png") !== -1);
   }
+
+  function test_native_app_icon_candidates() {
+    const obsidian = Scratchpad.appIconCandidates(
+      "md.obsidian.Obsidian",
+      "Obsidian",
+      "obsidian",
+      "/tmp/test"
+    );
+    verify(obsidian.indexOf("obsidian") !== -1);
+    const spotify = Scratchpad.appIconCandidates(
+      "Spotify",
+      "Spotify",
+      "spotify",
+      "/tmp/test"
+    );
+    verify(spotify.indexOf("spotify-launcher") !== -1 || spotify.indexOf("spotify") !== -1);
+  }
 }
