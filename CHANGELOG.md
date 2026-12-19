@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.4.0](https://github.com/noir-desktop/noir-plugins/compare/v0.3.2...v0.4.0) (2026-12-19)
+
+
+### Features
+
+* **ai-usage:** adopt host plugin settings ([94a7ac0](https://github.com/noir-desktop/noir-plugins/commit/94a7ac0d3b94b2c0cc23645ff99e11c63d76a111))
+* **pomodoro:** add configurable plugin settings ([e17499a](https://github.com/noir-desktop/noir-plugins/commit/e17499ace4c4faf6267aaa9819b3b6c379608696))
+* **umbriel-scratchpad:** add native stream plugin ([2a498cc](https://github.com/noir-desktop/noir-plugins/commit/2a498cc1119a7745578ce27a139765d4b5b0adbe))
+* **umbriel-scratchpad:** add panel and install layout ([bfd6389](https://github.com/noir-desktop/noir-plugins/commit/bfd63899d36a0f65f4174a21a101b0d67fcd63a2))
+* **umbriel-scratchpad:** add pure scratchpad logic ([c6f1120](https://github.com/noir-desktop/noir-plugins/commit/c6f1120723e3adc05f705152418eb6aef25ed5aa))
+
+
+### Bug Fixes
+
+* **umbriel-scratchpad:** add native Obsidian and Spotify icons ([4620cbd](https://github.com/noir-desktop/noir-plugins/commit/4620cbdf8d73fda841c3fd9e5b8a8a7a98467842))
+* **umbriel-scratchpad:** keep panel rows in stable order ([db4f04e](https://github.com/noir-desktop/noir-plugins/commit/db4f04e47f88472168ee7dd7954a1a1ddcbf9fe3))
+* **umbriel-scratchpad:** resolve native app icons ([af3ce79](https://github.com/noir-desktop/noir-plugins/commit/af3ce798086ddbacca791aefb9202cb0643f017c))
+* **umbriel-scratchpad:** resolve PWA application icons ([79700d1](https://github.com/noir-desktop/noir-plugins/commit/79700d1f3245a129bf74a7bd630a265c40238ace))
+* **umbriel-scratchpad:** start its windows stream ([200c169](https://github.com/noir-desktop/noir-plugins/commit/200c169a7cf5611873356262738d76cf223a1729))
+
 ## [0.3.2](https://github.com/noir-desktop/noir-plugins/compare/v0.3.1...v0.3.2) (2026-12-19)
 
 
