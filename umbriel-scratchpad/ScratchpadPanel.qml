@@ -17,16 +17,6 @@ ColumnLayout {
 
   Text {
     Layout.fillWidth: true
-    text: qsTr("Scratchpads")
-    textFormat: Text.PlainText
-    color: root.theme.foreground
-    font.family: "Inter"
-    font.pixelSize: 16
-    font.weight: Font.DemiBold
-  }
-
-  Text {
-    Layout.fillWidth: true
     visible: !root.service.available && root.service.streamStarted === false
     text: qsTr("Reading scratchpads...")
     textFormat: Text.PlainText
@@ -63,9 +53,20 @@ ColumnLayout {
       readonly property var entry: appId !== ""
         ? DesktopEntries.heuristicLookup(appId)
         : null
-      readonly property string iconSource: entry && entry.icon
-        ? Quickshell.iconPath(entry.icon, true)
-        : ""
+      readonly property var iconCandidates: Scratchpad.appIconCandidates(
+        appId,
+        modelData.title,
+        modelData.name,
+        Quickshell.env("HOME")
+      )
+      property int iconCandidateIndex: 0
+      onIconCandidatesChanged: iconCandidateIndex = 0
+      readonly property string iconSource: {
+        if (iconCandidateIndex >= iconCandidates.length) return "";
+        const candidate = iconCandidates[iconCandidateIndex];
+        if (candidate.indexOf("/") !== -1) return candidate;
+        return Quickshell.iconPath(candidate, true);
+      }
 
       Layout.fillWidth: true
       implicitHeight: 52
@@ -93,6 +94,12 @@ ColumnLayout {
           sourceSize.width: 24
           sourceSize.height: 24
           asynchronous: true
+          onStatusChanged: {
+            if (status === Image.Error &&
+                row.iconCandidateIndex + 1 < row.iconCandidates.length) {
+              row.iconCandidateIndex++;
+            }
+          }
         }
 
         NoirUi.Icon {

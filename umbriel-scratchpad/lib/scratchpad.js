@@ -103,3 +103,42 @@ function rowSubtitle(entry) {
     : 0;
   return extra > 0 ? title + " · +" + extra + " more" : title;
 }
+
+function appIconCandidates(appId, title, scratchpadName, home) {
+  const candidates = [];
+  const add = value => {
+    if (typeof value === "string" && value !== "" &&
+        candidates.indexOf(value) === -1) {
+      candidates.push(value);
+    }
+  };
+  const text = [appId, title, scratchpadName]
+    .filter(value => typeof value === "string")
+    .join(" ")
+    .toLowerCase();
+  const pwaNames = [];
+  if (text.indexOf("whatsapp") !== -1) pwaNames.push("WhatsApp Web");
+  if (text.indexOf("youtube") !== -1) pwaNames.push("YouTube");
+  if (text.indexOf("youtube music") !== -1) pwaNames.unshift("YouTube Music");
+  if (text.indexOf("studio youtube") !== -1) pwaNames.unshift("Studio YouTube");
+  if (typeof scratchpadName === "string") {
+    if (scratchpadName.toLowerCase() === "discord") pwaNames.push("discord");
+    if (scratchpadName.toLowerCase() === "spotify") pwaNames.push("spotify");
+  }
+  const base = typeof home === "string" && home !== ""
+    ? home.replace(/\/$/, "")
+    : "";
+  for (const name of pwaNames) {
+    if (name === "discord" || name === "spotify") {
+      add(name);
+      continue;
+    }
+    if (base !== "") {
+      add(base + "/.local/share/applications/icons/" + name + ".png");
+    }
+  }
+  add(typeof appId === "string" ? appId : "");
+  add(typeof title === "string" ? title : "");
+  add(typeof scratchpadName === "string" ? scratchpadName : "");
+  return candidates;
+}

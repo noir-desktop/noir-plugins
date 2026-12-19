@@ -77,4 +77,21 @@ TestCase {
     compare(Scratchpad.rowSubtitle({title:"Music",extra:2}), "Music · +2 more");
     compare(Scratchpad.rowSubtitle({title:"x".repeat(100),extra:0}).length, 81);
   }
+
+  function test_app_icon_candidates_include_pwa_paths() {
+    const candidates = Scratchpad.appIconCandidates(
+      "chrome-web.whatsapp.com__-Default",
+      "web.whatsapp.com",
+      "whatsapp",
+      "/tmp/test"
+    );
+    verify(candidates.indexOf("/tmp/test/.local/share/applications/icons/WhatsApp Web.png") !== -1);
+    const youtube = Scratchpad.appIconCandidates(
+      "chrome-www.youtube.com__-Default",
+      "(166) YouTube",
+      "youtube",
+      "/tmp/test"
+    );
+    verify(youtube.indexOf("/tmp/test/.local/share/applications/icons/YouTube.png") !== -1);
+  }
 }
