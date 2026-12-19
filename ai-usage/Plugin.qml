@@ -11,7 +11,9 @@ Scope {
   required property string pluginVersion
   required property var theme
   required property string configDir
-  readonly property var settings: Settings.parse(settingsFile.text(), legacySettingsFile.text())
+  required property var settings
+  readonly property var hostSettings: Settings.mapHostSettings(settings)
+  signal settingsRequested()
   readonly property var current: providers[barProvider]
   readonly property var currentSnapshot: current.snapshot ? UsageLogic.project(current.snapshot, nowMs) : null
   readonly property var primary: UsageLogic.primaryWindow(currentSnapshot)
@@ -28,7 +30,6 @@ Scope {
     : UsageLogic.providerName(barProvider) + " · " + current.state
   readonly property var tooltipRows: UsageLogic.tooltipRows(UsageLogic.providerName(barProvider), current.plan, currentSnapshot, nowMs)
   readonly property int panelWidth: 464
-  readonly property string settingsPath: settingsFile.text() ? configDir + "/ai-usage.json" : configDir + "/config.json"
   property Component panelComponent: UsagePanel {
     service: root
     theme: root.theme
@@ -39,12 +40,12 @@ Scope {
   }
 
   FileView {
-    id: settingsFile
+    id: aiUsageSettingsFile
     path: root.configDir + "/ai-usage.json"
     blockAllReads: true
     printErrors: false
     watchChanges: true
-    onFileChanged: reload()
+    onSaved: console.log("noir-shell: ai-usage settings saved")
   }
 
   FileView {
@@ -56,7 +57,35 @@ Scope {
     onFileChanged: reload()
   }
 
-  Component.onCompleted: start()
+  function openSettings(): void {
+    settingsRequested();
+  }
+
+  function migrateLegacySettings(): void {
+    aiUsageSettingsFile.reload();
+    if (aiUsageSettingsFile.text() !== "") {
+      return;
+    }
+    legacySettingsFile.reload();
+    const values = Settings.legacyValues(legacySettingsFile.text());
+    const keys = ["show_codex", "show_agy", "show_muse", "bar_provider", "poll_minutes", "claude_user_agent"];
+    const migrated = {};
+    for (const key of keys) {
+      if (Object.prototype.hasOwnProperty.call(values, key)) {
+        migrated[key] = values[key];
+      }
+    }
+    if (Object.keys(migrated).length === 0) {
+      return;
+    }
+    aiUsageSettingsFile.setText(JSON.stringify(migrated, null, 2));
+    console.log("ai-usage: migrated legacy settings");
+  }
+
+  Component.onCompleted: {
+    migrateLegacySettings();
+    start();
+  }
 
   component Provider: QtObject {
     id: entry
@@ -93,16 +122,16 @@ Scope {
   }
   property Provider codex: Provider {
     providerId: "codex"
-    enabled: root.settings.showCodex
+    enabled: root.hostSettings.showCodex
   }
 
   property Provider agy: Provider {
     providerId: "agy"
-    enabled: root.settings.showAgy
+    enabled: root.hostSettings.showAgy
   }
   property Provider muse: Provider {
     providerId: "muse"
-    enabled: root.settings.showMuse
+    enabled: root.hostSettings.showMuse
   }
 
   readonly property var providers: ({ claude: claude, codex: codex, agy: agy, muse: muse })
@@ -117,7 +146,7 @@ Scope {
   property bool started: false
   property bool checkingCache: false
   property bool forceRefreshPending: false
-  readonly property int pollIntervalMs: root.settings.pollMinutes * 60000
+  readonly property int pollIntervalMs: root.hostSettings.pollMinutes * 60000
   readonly property bool canRefresh: started && !checkingCache
     && Object.values(providers).some(provider => isDue(provider, nowMs))
   readonly property bool canManualRefresh: started && !checkingCache
@@ -127,7 +156,7 @@ Scope {
     if (started) {
       return;
     }
-    const configured = root.settings.barProvider;
+    const configured = root.hostSettings.barProvider;
     barProvider = enabledProviders.includes(configured) ? configured : "claude";
     started = true;
     console.log("noir-shell: ai-usage bar " + barProvider);
@@ -233,7 +262,7 @@ Scope {
     }
     const planName = token.plan;
     runFetch(claude, "https://api.anthropic.com/api/oauth/usage",
-      UsageLogic.buildCurlConfig(token.token, root.settings.claudeUserAgent),
+      UsageLogic.buildCurlConfig(token.token, root.hostSettings.claudeUserAgent),
       (data, now) => UsageLogic.parseClaudeUsage(data, planName, now));
   }
 

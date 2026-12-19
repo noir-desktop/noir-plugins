@@ -4,7 +4,33 @@ import "../lib/settings.js" as Settings
 
 TestCase {
   name: "AiUsageSettings"
-  function readLegacy(input) { return Settings.parse("", input); }
+  function readLegacy(input) { return Settings.legacyValues(input); }
+  function hostMap(input) { return Settings.mapHostSettings(input); }
+
+  function test_map_host_settings() {
+    const mapped = hostMap({
+      show_codex: false,
+      show_agy: false,
+      show_muse: true,
+      bar_provider: "muse",
+      poll_minutes: 9,
+      claude_user_agent: "test-agent/1.0"
+    });
+    compare(mapped.showCodex, false);
+    compare(mapped.showAgy, false);
+    compare(mapped.showMuse, true);
+    compare(mapped.barProvider, "muse");
+    compare(mapped.pollMinutes, 9);
+    compare(mapped.claudeUserAgent, "test-agent/1.0");
+  }
+
+  function test_legacy_values_are_validated_independently() {
+    const result = readLegacy('{"ai_usage":{"show_codex":false,"show_agy":1,"poll_minutes":99,"claude_user_agent":"my-agent/1.0"}}');
+    compare(result.showCodex, false);
+    compare(result.showAgy, true);
+    compare(result.pollMinutes, 5);
+    compare(result.claudeUserAgent, "my-agent/1.0");
+  }
   function test_usage_provider_defaults() {
     for (const input of ["", "invalid", "{}", '{"ai_usage":{}}', '{"ai_usage":false}']) {
       const config = readLegacy(input);

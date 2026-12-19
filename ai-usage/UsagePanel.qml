@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls as Controls
 import QtQuick.Layouts
-import Quickshell
 import "lib/usage.js" as UsageLogic
 import "noir-ui/qml" as NoirUi
 
@@ -118,7 +117,7 @@ ColumnLayout {
     ActionButton {
       text: qsTr("Settings")
       iconName: "settings"
-      onClicked: Quickshell.execDetached(["xdg-open", root.service.settingsPath])
+      onClicked: root.service.openSettings()
     }
   }
 

@@ -4,5 +4,18 @@
   "name": "AI Usage",
   "version": "0.1.0",
   "icon": "chart-line",
-  "kind": "qml"
+  "kind": "qml",
+  "settings": [
+    {"key":"show_codex","type":"boolean","label":"Show Codex","default":true},
+    {"key":"show_agy","type":"boolean","label":"Show Antigravity","default":true},
+    {"key":"show_muse","type":"boolean","label":"Show Muse","default":true},
+    {"key":"bar_provider","type":"enum","label":"Provider in the bar","default":"claude","options":[
+      {"value":"claude","label":"Claude"},
+      {"value":"codex","label":"Codex"},
+      {"value":"agy","label":"Antigravity"},
+      {"value":"muse","label":"Muse"}
+    ]},
+    {"key":"poll_minutes","type":"integer","label":"Refresh every (minutes)","default":5,"min":2,"max":60},
+    {"key":"claude_user_agent","type":"string","label":"Claude user agent","default":"claude-cli/2.1.281 (external, cli)","maxLength":120}
+  ]
 }
