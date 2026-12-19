@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.5.0](https://github.com/noir-desktop/noir-plugins/compare/v0.4.0...v0.5.0) (2026-12-19)
+
+
+### Features
+
+* **umbriel-scratchpad:** close panel and focus window on open ([c1e2112](https://github.com/noir-desktop/noir-plugins/commit/c1e21126155418cefd77d62f1d32f708afb63f7b))
+
+
+### Bug Fixes
+
+* **umbriel-scratchpad:** resolve desktop entry fallback and file:// icon paths ([9393131](https://github.com/noir-desktop/noir-plugins/commit/939313123dec55094ce784678648473557325a70))
+
 ## [0.4.0](https://github.com/noir-desktop/noir-plugins/compare/v0.3.2...v0.4.0) (2026-12-19)
 
 
