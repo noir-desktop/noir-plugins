@@ -20,7 +20,7 @@ def main():
         action = request.get("action")
         if not isinstance(action, str) or action not in ACTIONS:
             raise ValueError("Unknown action")
-        print(json.dumps(invoke(action)))
+        print(json.dumps(invoke(action, request)))
     except (ValueError, TypeError, OSError, sqlite3.Error):
         print("Pomodoro request failed", file=sys.stderr)
         return 1

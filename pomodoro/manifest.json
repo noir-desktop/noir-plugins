@@ -5,5 +5,45 @@
   "version": "0.1.0",
   "icon": "orbit",
   "refreshSeconds": 30,
-  "background": true
+  "background": true,
+  "settings": [
+    {
+      "key": "focus_minutes",
+      "type": "integer",
+      "label": "Focus length (minutes)",
+      "default": 25,
+      "min": 1,
+      "max": 120
+    },
+    {
+      "key": "short_break_minutes",
+      "type": "integer",
+      "label": "Short break (minutes)",
+      "default": 5,
+      "min": 1,
+      "max": 60
+    },
+    {
+      "key": "long_break_minutes",
+      "type": "integer",
+      "label": "Long break (minutes)",
+      "default": 15,
+      "min": 1,
+      "max": 120
+    },
+    {
+      "key": "sessions_before_long_break",
+      "type": "integer",
+      "label": "Focus sessions before a long break",
+      "default": 4,
+      "min": 2,
+      "max": 8
+    },
+    {
+      "key": "notify",
+      "type": "boolean",
+      "label": "Desktop notification when a phase ends",
+      "default": true
+    }
+  ]
 }

@@ -17,6 +17,84 @@ spec.loader.exec_module(pomodoro)
 
 
 class PomodoroTest(unittest.TestCase):
+    def test_settings_from_defends_missing_and_malformed_values(self):
+        settings = pomodoro.settings_from(
+            {
+                "settings": {
+                    "focus_minutes": 50,
+                    "short_break_minutes": 10,
+                    "long_break_minutes": 30,
+                    "sessions_before_long_break": 2,
+                    "notify": False,
+                }
+            }
+        )
+        self.assertEqual(settings.focus, 50 * pomodoro.MINUTE)
+        self.assertEqual(settings.short_break, 10 * pomodoro.MINUTE)
+        self.assertEqual(settings.long_break, 30 * pomodoro.MINUTE)
+        self.assertEqual(settings.sessions, 2)
+        self.assertFalse(settings.notify)
+        for request in (
+            {},
+            {"settings": None},
+            {"settings": []},
+            {
+                "settings": {
+                    "focus_minutes": True,
+                    "short_break_minutes": 61,
+                    "long_break_minutes": "15",
+                    "sessions_before_long_break": 1,
+                    "notify": "yes",
+                }
+            },
+        ):
+            fallback = pomodoro.settings_from(request)
+            self.assertEqual(fallback.focus, 25 * pomodoro.MINUTE)
+            self.assertEqual(fallback.short_break, 5 * pomodoro.MINUTE)
+            self.assertEqual(fallback.long_break, 15 * pomodoro.MINUTE)
+            self.assertEqual(fallback.sessions, 4)
+            self.assertTrue(fallback.notify)
+
+    def test_changed_settings_apply_to_next_phase_only(self):
+        settings = pomodoro.settings_from(
+            {
+                "settings": {
+                    "focus_minutes": 50,
+                    "short_break_minutes": 10,
+                    "long_break_minutes": 30,
+                    "sessions_before_long_break": 2,
+                    "notify": False,
+                }
+            }
+        )
+        state = pomodoro.State()
+        state.apply("start", 1000)
+        state.settings = settings
+        self.assertEqual(state.remaining, 1500000)
+        self.assertEqual(state.total, 1500000)
+        state.expire(state.deadline)
+        self.assertEqual(state.remaining, 600000)
+        self.assertEqual(state.total, 600000)
+
+    def test_completed_sessions_use_configured_long_break_threshold(self):
+        settings = pomodoro.settings_from(
+            {
+                "settings": {
+                    "sessions_before_long_break": 2,
+                }
+            }
+        )
+        state = pomodoro.State(settings=settings)
+        state.completed = 2
+        state.select("focus")
+        state.expire(state.deadline or 1)
+        state.advance(True)
+        self.assertEqual(state.mode, "long")
+        state.select("long")
+        state.advance(False)
+        self.assertEqual(state.completed, 0)
+        self.assertEqual(state.mode, "focus")
+
     def test_pause_resume_and_reset(self):
         state = pomodoro.State()
         state.apply("start", 1000)
@@ -128,6 +206,31 @@ class PomodoroTest(unittest.TestCase):
                 env=env,
             )
             self.assertNotEqual(result.returncode, 0)
+
+    def test_adapter_accepts_settings(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            env = dict(os.environ, XDG_STATE_HOME=tmp)
+            request = {
+                "apiVersion": 1,
+                "action": "refresh",
+                "settings": {
+                    "focus_minutes": 50,
+                    "short_break_minutes": 10,
+                    "long_break_minutes": 30,
+                    "sessions_before_long_break": 2,
+                    "notify": False,
+                },
+            }
+            result = subprocess.run(
+                [str(PLUGIN / "run")],
+                input=json.dumps(request),
+                text=True,
+                capture_output=True,
+                env=env,
+                check=True,
+            )
+            response = json.loads(result.stdout)
+            self.assertEqual(response["durationMs"], 3000000)
 
 
 if __name__ == "__main__":

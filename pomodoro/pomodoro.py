@@ -6,7 +6,7 @@ import sqlite3
 import subprocess
 import time
 from contextlib import closing
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 MINUTE = 60_000
@@ -32,30 +32,84 @@ ACTIONS = {
 
 
 @dataclass
+class Settings:
+    focus: int = 25 * MINUTE
+    short_break: int = 5 * MINUTE
+    long_break: int = 15 * MINUTE
+    sessions: int = 4
+    notify: bool = True
+
+
+def _integer_setting(raw, key, default, minimum, maximum):
+    value = raw.get(key) if isinstance(raw, dict) else None
+    if type(value) is not int or not minimum <= value <= maximum:
+        return default
+    return value
+
+
+def settings_from(request):
+    raw = request.get("settings") if isinstance(request, dict) else None
+    return Settings(
+        focus=_integer_setting(raw, "focus_minutes", 25, 1, 120) * MINUTE,
+        short_break=_integer_setting(raw, "short_break_minutes", 5, 1, 60) * MINUTE,
+        long_break=_integer_setting(raw, "long_break_minutes", 15, 1, 120) * MINUTE,
+        sessions=_integer_setting(raw, "sessions_before_long_break", 4, 2, 8),
+        notify=raw.get("notify")
+        if isinstance(raw, dict) and type(raw.get("notify")) is bool
+        else True,
+    )
+
+
+@dataclass
 class State:
     mode: str = "focus"
     remaining: int = DURATIONS["focus"]
     deadline: int = 0
     completed: int = 0
     total: int = 0
+    settings: Settings = field(default_factory=Settings)
 
     def __post_init__(self):
+        if isinstance(self.settings, dict):
+            raw = self.settings
+            self.settings = Settings(
+                focus=_integer_setting(
+                    raw, "focus", 25 * MINUTE, 1 * MINUTE, 120 * MINUTE
+                ),
+                short_break=_integer_setting(
+                    raw, "short_break", 5 * MINUTE, 1 * MINUTE, 60 * MINUTE
+                ),
+                long_break=_integer_setting(
+                    raw, "long_break", 15 * MINUTE, 1 * MINUTE, 120 * MINUTE
+                ),
+                sessions=_integer_setting(raw, "sessions", 4, 2, 8),
+                notify=raw.get("notify") if type(raw.get("notify")) is bool else True,
+            )
         # Old databases predate the total field. Focus durations are fixed;
         # a previously paused custom timer can only recover its remaining time.
         if not self.total:
-            self.total = DURATIONS.get(self.mode, self.remaining)
+            self.total = (
+                self.settings.focus
+                if self.mode == "focus"
+                else DURATIONS.get(self.mode, self.remaining)
+            )
 
     def select(self, mode):
         self.mode = mode
         self.deadline = 0
-        self.remaining = DURATIONS.get(mode, 0)
+        durations = {
+            "focus": self.settings.focus,
+            "short": self.settings.short_break,
+            "long": self.settings.long_break,
+        }
+        self.remaining = durations.get(mode, 0)
         self.total = self.remaining
 
     def advance(self, finished):
         if self.mode == "focus":
             if finished:
                 self.completed += 1
-            self.select("long" if self.completed == 4 else "short")
+            self.select("long" if self.completed >= self.settings.sessions else "short")
         else:
             if self.mode == "long":
                 self.completed = 0
@@ -93,6 +147,12 @@ class State:
 
     def response(self):
         label = LABELS[self.mode]
+        durations = {
+            "focus": self.settings.focus,
+            "short": self.settings.short_break,
+            "long": self.settings.long_break,
+        }
+        duration = durations.get(self.mode, DURATIONS.get(self.mode, self.remaining))
         if self.deadline:
             title = label
             controls = [("pause", "Pause"), ("reset", "Reset")]
@@ -100,7 +160,7 @@ class State:
             title = label
             controls = (
                 [("resume", "Resume")]
-                if self.mode == "timer" or self.remaining < DURATIONS[self.mode]
+                if self.mode == "timer" or self.remaining < duration
                 else [("start", "Start")]
             )
             controls.append(("reset", "Reset"))
@@ -118,11 +178,11 @@ class State:
             )
         else:
             controls.extend([("skip", "Skip phase"), ("timer", "Timer")])
-            detail = f"{self.completed}/4 focus sessions · " + (
+            detail = f"{self.completed}/{self.settings.sessions} focus sessions · " + (
                 "Running"
                 if self.deadline
                 else "Ready"
-                if self.remaining == DURATIONS[self.mode]
+                if self.remaining == duration
                 else "Paused"
             )
         response = {
@@ -143,7 +203,7 @@ def state_path():
     return base / "noir-shell" / "pomodoro" / "state.sqlite3"
 
 
-def invoke(action):
+def invoke(action, request=None):
     path = state_path()
     path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     with closing(sqlite3.connect(path, timeout=2)) as db, db:
@@ -152,7 +212,15 @@ def invoke(action):
             "CREATE TABLE IF NOT EXISTS state (id INTEGER PRIMARY KEY, data TEXT NOT NULL)"
         )
         row = db.execute("SELECT data FROM state WHERE id = 1").fetchone()
-        state = State(**json.loads(row[0])) if row else State()
+        state = (
+            State(**json.loads(row[0]))
+            if row
+            else State(settings=settings_from(request))
+        )
+        if row:
+            state.settings = settings_from(request)
+        else:
+            state.select("focus")
         now = time.time_ns() // 1_000_000
         message = state.expire(now)
         # A click from the expired phase must not mutate the new phase.
@@ -163,7 +231,7 @@ def invoke(action):
             (json.dumps(asdict(state)),),
         )
         response = state.response()
-    if message:
+    if message and state.settings.notify:
         try:
             subprocess.run(
                 ["notify-send", "--app-name=Pomodoro", "Pomodoro", message],
