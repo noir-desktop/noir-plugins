@@ -61,9 +61,6 @@ function listScratchpads(windows) {
     });
   }
   list.sort((a, b) => {
-    if (a.visible !== b.visible) {
-      return a.visible ? -1 : 1;
-    }
     return a.name.toLowerCase().localeCompare(b.name.toLowerCase());
   });
   return list;

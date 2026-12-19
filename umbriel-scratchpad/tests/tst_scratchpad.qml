@@ -47,6 +47,16 @@ TestCase {
     compare(list[1].extra, 1);
   }
 
+  function test_visible_state_does_not_reorder() {
+    const windows = [
+      {id:"1", appId:"", title:"Zeta", scratchpad:"zeta", visible:false},
+      {id:"2", appId:"", title:"Alpha", scratchpad:"alpha", visible:false}
+    ];
+    compare(Scratchpad.listScratchpads(windows).map(entry => entry.name).join(","), "alpha,zeta");
+    windows[0].visible = true;
+    compare(Scratchpad.listScratchpads(windows).map(entry => entry.name).join(","), "alpha,zeta");
+  }
+
   function test_name_and_bar_text() {
     verify(Scratchpad.isValidName("whatsapp"));
     verify(Scratchpad.isValidName("youtube-music"));
