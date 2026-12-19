@@ -16,7 +16,7 @@ Noir Shell users who want a custom bar widget often dig through host internals t
 
 ## Install
 
-Requires [Noir Shell](https://github.com/noir-desktop/noir-shell) (`apiVersion: 1` plugin host) and Python 3.10 or newer. Pomodoro requires the Noir Shell host with action and countdown support. Install `notify-send` to receive completion notifications.
+Requires [Noir Shell](https://github.com/noir-desktop/noir-shell) (`apiVersion: 1` plugin host) and Python 3.10 or newer. Pomodoro requires the Noir Shell host with action and countdown support. Plugin settings require the Noir Shell release that includes per-plugin settings. Install `notify-send` to receive completion notifications.
 
 Clone the repository with its Noir UI submodule and symlink a plugin folder into your Noir Shell plugins directory:
 
@@ -52,7 +52,7 @@ Install `ai-usage` using the same symlink procedure, then enable **AI Usage** in
 
 Open the bar item to view quota windows, time until reset, usage pace and extra usage. Select a provider in the panel or middle-click the bar item to cycle providers. The refresh button respects provider cooldowns.
 
-Configure the plugin in `$XDG_CONFIG_HOME/noir-shell/ai-usage.json` (default `~/.config/noir-shell/ai-usage.json`). Existing `ai_usage` settings in the shell config are used as fallback.
+Configure the plugin on its own AI Usage page in Noir Shell Settings. Values live in `$XDG_CONFIG_HOME/noir-shell/ai-usage.json` (default `~/.config/noir-shell/ai-usage.json`). If that file does not exist, valid `ai_usage` values in the shell `config.json` migrate once into `ai-usage.json`; the shell config is never edited or deleted.
 
 | Key | Default |
 | --- | --- |
@@ -88,6 +88,19 @@ Expose optional `barIcon`, `barText`, `barColor`, `barProgress` (0 to 1), `barOp
 
 Native plugins keep their Noir UI dependency inside the plugin folder (for example `ai-usage/noir-ui`), because the host installs each plugin folder on its own: every QML import must resolve inside it.
 
+### Settings
+
+A plugin can declare an optional `settings` array in `manifest.json`. Noir Shell renders one Settings page and stores resolved values in `$XDG_CONFIG_HOME/noir-shell/<id>.json`, never in the shell `config.json`. Fields support `boolean`, `integer`, `enum`, and `string` types with a required `default`; integers add `min` and `max`, enums add two to twelve options, and strings can set `maxLength` from 1 to 200.
+
+Pomodoro declares the same settings shown on its page in this manifest example:
+
+```json
+"settings": [
+  {"key":"focus_minutes","type":"integer","label":"Focus length (minutes)","default":25,"min":1,"max":120},
+  {"key":"notify","type":"boolean","label":"Desktop notification when a phase ends","default":true}
+]
+```
+
 ## Security
 
 `hello-world/run` reads JSON from `stdin` without acting on it and writes `{"title": "Hello, world!"}` to `stdout`. It makes no network calls, writes no files, and spawns no subprocesses.
@@ -95,6 +108,8 @@ Native plugins keep their Noir UI dependency inside the plugin folder (for examp
 In Noir Shell, plugins are local executables that run with your user permissions only after you explicitly enable them in Settings. Discovery never executes `run`, and symlink targets must contain `manifest.json` and a user-owned executable `run`. Review any plugin before enabling it.
 
 Pomodoro stores its countdown state in SQLite under `$XDG_STATE_HOME/noir-shell/pomodoro/` (default `~/.local/state/noir-shell/pomodoro/`). It makes no network calls. It invokes `notify-send` with fixed arguments through the local desktop notification service on completion. The shell must be running and the plugin enabled to deliver timely notifications.
+
+Plugin settings files hold no secrets and are parsed as data. AI Usage writes only `ai-usage.json`, once to migrate valid legacy `ai_usage` values, and never edits `config.json` after that. Host settings are passed to adapter stdin as one JSON object and never interpolated into a shell command.
 
 AI Usage is a native QML plugin. It runs in the shell process only while enabled. It reads Claude credentials from `~/.claude/.credentials.json` and polls `https://api.anthropic.com/api/oauth/usage`. Codex credentials come from `~/.codex/auth.json` and requests go to `https://chatgpt.com/backend-api/wham/usage`. Tokens and account IDs are passed to curl through stdin and kept out of logs and process arguments. Antigravity and Muse use fixed CLI commands for their own usage data. Their authentication remains with those CLIs. Quickshell cache files hold normalized usage and cooldown timestamps. Flock coordinates concurrent polling. HTTP 429 responses respect Retry-After, and requests have timeouts.
 
