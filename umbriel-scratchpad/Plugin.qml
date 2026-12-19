@@ -43,13 +43,13 @@ Scope {
   }
 
   function startStream(): void {
-    if (root.streamProcess.running) {
+    if (streamProcess.running) {
       return;
     }
     root.available = false;
     root.scratchpads = [];
     root.processRequested = true;
-    root.streamProcess.running = true;
+    streamProcess.running = true;
   }
 
   function handleOutage(): void {
@@ -95,8 +95,6 @@ Scope {
         root.handleOutage();
       }
     }
-
-    onExited: root.handleOutage()
   }
 
   Timer {

@@ -19,6 +19,19 @@ TestCase {
     verify(Scratchpad.parseSnapshot(JSON.stringify({event:"workspaces",data:[]})) === null);
   }
 
+  function test_real_window_snapshot_lists_apps() {
+    const snapshot = JSON.stringify({
+      event:"windows",
+      data:[
+        {id:"1",app_id:"discord",title:"Discord",scratchpad:"discord",visible:false},
+        {id:"2",app_id:"Spotify",title:"Spotify",scratchpad:"spotify",visible:false},
+        {id:"3",app_id:"chrome-whatsapp",title:"WhatsApp",scratchpad:"whatsapp",visible:false}
+      ]
+    });
+    const list = Scratchpad.listScratchpads(Scratchpad.parseSnapshot(snapshot));
+    compare(list.map(entry => entry.name).join(","), "discord,spotify,whatsapp");
+  }
+
   function test_list_scratchpads_visible_first_and_sorted() {
     const windows = [
       {id:"1",appId:"",title:"First",scratchpad:"zeta",visible:false},
