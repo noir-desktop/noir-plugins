@@ -53,18 +53,27 @@ ColumnLayout {
       readonly property var entry: appId !== ""
         ? DesktopEntries.heuristicLookup(appId)
         : null
-      readonly property var iconCandidates: Scratchpad.appIconCandidates(
-        appId,
-        modelData.title,
-        modelData.name,
-        Quickshell.env("HOME")
-      )
+      readonly property var iconCandidates: {
+        const list = Scratchpad.appIconCandidates(
+          appId,
+          modelData.title,
+          modelData.name,
+          Quickshell.env("HOME")
+        );
+        if (entry && typeof entry.icon === "string" && entry.icon !== "" &&
+            list.indexOf(entry.icon) === -1) {
+          list.push(entry.icon);
+        }
+        return list;
+      }
       property int iconCandidateIndex: 0
       onIconCandidatesChanged: iconCandidateIndex = 0
       readonly property string iconSource: {
         if (iconCandidateIndex >= iconCandidates.length) return "";
         const candidate = iconCandidates[iconCandidateIndex];
-        if (candidate.indexOf("/") !== -1) return candidate;
+        if (candidate.indexOf("/") !== -1) {
+          return candidate.indexOf("file://") === 0 ? candidate : "file://" + candidate;
+        }
         return Quickshell.iconPath(candidate, true);
       }
 
@@ -96,7 +105,7 @@ ColumnLayout {
           asynchronous: true
           onStatusChanged: {
             if (status === Image.Error &&
-                row.iconCandidateIndex + 1 < row.iconCandidates.length) {
+                row.iconCandidateIndex < row.iconCandidates.length) {
               row.iconCandidateIndex++;
             }
           }
