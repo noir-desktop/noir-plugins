@@ -1,0 +1,8 @@
+{
+  "apiVersion": 1,
+  "id": "umbriel-scratchpad",
+  "name": "Umbriel Scratchpad",
+  "version": "0.1.0",
+  "icon": "app-window",
+  "kind": "qml"
+}
