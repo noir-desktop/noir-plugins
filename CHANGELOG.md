@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.2](https://github.com/noir-desktop/noir-plugins/compare/v0.3.1...v0.3.2) (2026-12-19)
+
+
+### Bug Fixes
+
+* **ai-usage:** nest noir-ui submodule inside the plugin ([315b236](https://github.com/noir-desktop/noir-plugins/commit/315b236eea1e86900f57ac54d1c1c6e4160ee80b))
+
 ## [0.3.1](https://github.com/noir-desktop/noir-plugins/compare/v0.3.0...v0.3.1) (2026-12-18)
 
 
