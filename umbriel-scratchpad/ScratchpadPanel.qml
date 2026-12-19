@@ -13,6 +13,7 @@ ColumnLayout {
   required property var service
   required property var theme
   property bool panelOpen: true
+  signal closeRequested()
   spacing: 12
 
   Text {
@@ -84,11 +85,19 @@ ColumnLayout {
       Accessible.role: Accessible.Button
       Keys.onReturnPressed: row.clicked()
       Keys.onEnterPressed: row.clicked()
-      Keys.onEscapePressed: root.panelOpen = false
+      Keys.onEscapePressed: {
+        root.panelOpen = false;
+        root.closeRequested();
+      }
       Keys.onUpPressed: rows.itemAt(Math.max(0, index - 1))?.forceActiveFocus(Qt.TabFocusReason)
       Keys.onDownPressed: rows.itemAt(Math.min(rows.count - 1, index + 1))?.forceActiveFocus(Qt.TabFocusReason)
 
-      onClicked: root.service.toggleScratchpad(modelData.name)
+      onClicked: {
+        if (root.service.activateScratchpad(modelData)) {
+          root.panelOpen = false;
+          root.closeRequested();
+        }
+      }
 
       HoverHandler { cursorShape: Qt.PointingHandCursor }
 

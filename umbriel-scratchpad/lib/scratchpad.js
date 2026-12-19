@@ -143,3 +143,24 @@ function appIconCandidates(appId, title, scratchpadName, home) {
   add(typeof scratchpadName === "string" ? scratchpadName : "");
   return candidates;
 }
+
+function isValidWindowId(value) {
+  return typeof value === "string" && /^[A-Za-z0-9._:-]{1,64}(?![\s\S])/.test(value);
+}
+
+function activateCommand(entry) {
+  if (!entry || !isValidName(entry.name)) {
+    return null;
+  }
+  if (!entry.visible && Array.isArray(entry.windows) && entry.windows.length > 0 &&
+      entry.windows[0] && isValidWindowId(entry.windows[0].id)) {
+    return {
+      command: ["umbriel", "msg", "window-focus", entry.windows[0].id],
+      shouldClose: true
+    };
+  }
+  return {
+    command: ["umbriel", "msg", "scratchpad-toggle", entry.name],
+    shouldClose: !entry.visible
+  };
+}

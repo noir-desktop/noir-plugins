@@ -113,4 +113,23 @@ TestCase {
     compare(spotify[0], "spotify-launcher");
     verify(spotify.indexOf("/tmp/test/.local/share/applications/icons/spotify-launcher.png") === -1);
   }
+
+  function test_activate_command_opens_and_focuses_hidden_or_toggles_visible() {
+    const hidden = { name: "spotify", visible: false, windows: [{ id: "win-2" }] };
+    const openAction = Scratchpad.activateCommand(hidden);
+    compare(openAction.command, ["umbriel", "msg", "window-focus", "win-2"]);
+    compare(openAction.shouldClose, true);
+
+    const visible = { name: "spotify", visible: true, windows: [{ id: "win-2" }] };
+    const hideAction = Scratchpad.activateCommand(visible);
+    compare(hideAction.command, ["umbriel", "msg", "scratchpad-toggle", "spotify"]);
+    compare(hideAction.shouldClose, false);
+
+    const noWindow = { name: "spotify", visible: false, windows: [{ id: "bad\nid" }] };
+    const fallbackAction = Scratchpad.activateCommand(noWindow);
+    compare(fallbackAction.command, ["umbriel", "msg", "scratchpad-toggle", "spotify"]);
+    compare(fallbackAction.shouldClose, true);
+
+    verify(Scratchpad.activateCommand({ name: "bad name", visible: false, windows: [] }) === null);
+  }
 }

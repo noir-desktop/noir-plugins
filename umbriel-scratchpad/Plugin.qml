@@ -42,6 +42,15 @@ Scope {
     Quickshell.execDetached(["umbriel", "msg", "scratchpad-toggle", name]);
   }
 
+  function activateScratchpad(entry: var): bool {
+    const action = Scratchpad.activateCommand(entry);
+    if (!action) {
+      return false;
+    }
+    Quickshell.execDetached(action.command);
+    return action.shouldClose;
+  }
+
   function startStream(): void {
     if (streamProcess.running) {
       return;
