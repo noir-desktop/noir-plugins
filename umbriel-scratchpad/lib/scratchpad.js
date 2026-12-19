@@ -116,6 +116,8 @@ function appIconCandidates(appId, title, scratchpadName, home) {
     .filter(value => typeof value === "string")
     .join(" ")
     .toLowerCase();
+  if (text.indexOf("obsidian") !== -1) add("obsidian");
+  if (text.indexOf("spotify") !== -1) add("spotify-launcher");
   const pwaNames = [];
   if (text.indexOf("whatsapp") !== -1) pwaNames.push("WhatsApp Web");
   if (text.indexOf("youtube") !== -1) pwaNames.push("YouTube");
@@ -123,14 +125,12 @@ function appIconCandidates(appId, title, scratchpadName, home) {
   if (text.indexOf("studio youtube") !== -1) pwaNames.unshift("Studio YouTube");
   if (typeof scratchpadName === "string") {
     if (scratchpadName.toLowerCase() === "discord") pwaNames.push("discord");
-    if (scratchpadName.toLowerCase() === "spotify") pwaNames.push("spotify-launcher");
-    if (scratchpadName.toLowerCase() === "obsidian") pwaNames.push("obsidian");
   }
   const base = typeof home === "string" && home !== ""
     ? home.replace(/\/$/, "")
     : "";
   for (const name of pwaNames) {
-    if (name === "discord" || name === "spotify") {
+    if (name === "discord") {
       add(name);
       continue;
     }

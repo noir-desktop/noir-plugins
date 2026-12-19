@@ -102,13 +102,15 @@ TestCase {
       "obsidian",
       "/tmp/test"
     );
-    verify(obsidian.indexOf("obsidian") !== -1);
+    compare(obsidian[0], "obsidian");
+    verify(obsidian.indexOf("/tmp/test/.local/share/applications/icons/obsidian.png") === -1);
     const spotify = Scratchpad.appIconCandidates(
       "Spotify",
       "Spotify",
       "spotify",
       "/tmp/test"
     );
-    verify(spotify.indexOf("spotify-launcher") !== -1 || spotify.indexOf("spotify") !== -1);
+    compare(spotify[0], "spotify-launcher");
+    verify(spotify.indexOf("/tmp/test/.local/share/applications/icons/spotify-launcher.png") === -1);
   }
 }
