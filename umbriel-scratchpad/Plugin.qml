@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "./noir-ui/qml" as NoirUi
 import "./lib/scratchpad.js" as Scratchpad
 
 Scope {
@@ -29,7 +30,17 @@ Scope {
   readonly property string barDescription: Scratchpad.describe(root.scratchpads, root.available)
   readonly property var tooltipRows: Scratchpad.tooltipRows(root.scratchpads)
   readonly property int panelWidth: 320
-  property Component panelComponent: Component {}
+  property Component panelComponent: ScratchpadPanel {
+    service: root
+    theme: root.theme
+  }
+
+  function toggleScratchpad(name: string): void {
+    if (!Scratchpad.isValidName(name)) {
+      return;
+    }
+    Quickshell.execDetached(["umbriel", "msg", "scratchpad-toggle", name]);
+  }
 
   function startStream(): void {
     if (root.streamProcess.running) {

@@ -13,6 +13,9 @@ Noir Shell users who want a custom bar widget often dig through host internals t
 | `hello-world` | `local.hello-world` | Minimal Python adapter returning a static greeting, showing the `apiVersion: 1` protocol in 25 lines. |
 | `ai-usage` | `local.ai-usage` | AI provider quota, resets, and usage windows for Claude, Codex, Antigravity, and Muse. |
 | `pomodoro` | `local.pomodoro` | Focus sessions, short and long breaks, and standalone countdown timers. |
+| `umbriel-scratchpad` | `local.umbriel-scratchpad` | Umbriel scratchpads that hold windows, with bar count and a toggle panel. |
+
+The `umbriel-scratchpad` plugin is native QML and requires Umbriel 1.1 or newer.
 
 ## Install
 
@@ -36,6 +39,12 @@ ln -s "$PWD/noir-plugins/pomodoro" "${XDG_CONFIG_HOME:-$HOME/.config}/noir-shell
 
 Rescan and enable **Pomodoro**.
 
+Install Umbriel Scratchpad with the same symlink method:
+
+```bash
+ln -s "$PWD/noir-plugins/umbriel-scratchpad" "${XDG_CONFIG_HOME:-$HOME/.config}/noir-shell/plugins/umbriel-scratchpad"
+```
+
 ## Usage
 
 ### Pomodoro
@@ -45,6 +54,10 @@ Click the Pomodoro bar icon to open the panel. Start a 25-minute focus session, 
 Edit Pomodoro in the Pomodoro page in Noir Shell Settings. Settings are stored in `pomodoro.json` beside `config.json`: `focus_minutes` defaults to 25 (1 to 120), `short_break_minutes` defaults to 5 (1 to 60), `long_break_minutes` defaults to 15 (1 to 120), `sessions_before_long_break` defaults to 4 (2 to 8), and `notify` defaults to `true`. Running or paused phases keep their current duration; new durations apply at the next phase or after Reset.
 
 Select **Timer** for a countdown of 5, 10, or 30 minutes. Selecting Timer or Pomodoro replaces the current countdown. The horizontal bar shows the running countdown. The panel shows the remaining time inside a circular progress indicator, including while paused. The plugin saves state between shell restarts and sends a desktop notification when a phase ends, if `notify-send` is available.
+
+### Umbriel Scratchpad
+
+The Umbriel Scratchpad bar item shows the number of scratchpads that currently hold windows. Visible scratchpads use the primary accent; hidden or empty state uses the muted state. Open the panel to list only scratchpads with windows, with visible scratchpads first. Each row shows the app icon, scratchpad name, window title and visible or hidden state. Click a row, or press Enter or Space, to show or hide that scratchpad through Umbriel. Empty scratchpads stay hidden until they hold a window.
 
 ### AI Usage
 
@@ -112,6 +125,8 @@ Pomodoro stores its countdown state in SQLite under `$XDG_STATE_HOME/noir-shell/
 Plugin settings files hold no secrets and are parsed as data. AI Usage writes only `ai-usage.json`, once to migrate valid legacy `ai_usage` values, and never edits `config.json` after that. Host settings are passed to adapter stdin as one JSON object and never interpolated into a shell command.
 
 AI Usage is a native QML plugin. It runs in the shell process only while enabled. It reads Claude credentials from `~/.claude/.credentials.json` and polls `https://api.anthropic.com/api/oauth/usage`. Codex credentials come from `~/.codex/auth.json` and requests go to `https://chatgpt.com/backend-api/wham/usage`. Tokens and account IDs are passed to curl through stdin and kept out of logs and process arguments. Antigravity and Muse use fixed CLI commands for their own usage data. Their authentication remains with those CLIs. Quickshell cache files hold normalized usage and cooldown timestamps. Flock coordinates concurrent polling. HTTP 429 responses respect Retry-After, and requests have timeouts.
+
+Umbriel Scratchpad runs `umbriel subscribe windows` and `umbriel msg scratchpad-toggle <name>` with fixed arguments. It reads window titles and app ids only to display the panel and stores no scratchpad state or window data.
 
 Recursive clones fetch each plugin's Noir UI dependency from `noir-desktop/noir-ui` into the plugin folder (for example `ai-usage/noir-ui`).
 

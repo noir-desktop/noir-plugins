@@ -1,3 +1,6 @@
 [submodule "ai-usage/noir-ui"]
 	path = ai-usage/noir-ui
 	url = https://github.com/noir-desktop/noir-ui.git
+[submodule "umbriel-scratchpad/noir-ui"]
+	path = umbriel-scratchpad/noir-ui
+	url = https://github.com/noir-desktop/noir-ui.git
