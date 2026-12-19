@@ -4,7 +4,7 @@ import QtQuick
 import QtQuick.Controls as Controls
 import QtQuick.Layouts
 import "lib/usage.js" as UsageLogic
-import "../vendor/noir-ui/qml" as NoirUi
+import "noir-ui/qml" as NoirUi
 
 RowLayout {
   id: root

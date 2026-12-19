@@ -5,7 +5,7 @@ import QtQuick.Controls as Controls
 import QtQuick.Layouts
 import Quickshell
 import "lib/usage.js" as UsageLogic
-import "../vendor/noir-ui/qml" as NoirUi
+import "noir-ui/qml" as NoirUi
 
 ColumnLayout {
   id: root

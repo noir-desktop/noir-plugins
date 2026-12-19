@@ -84,7 +84,7 @@ For a long-running service or custom panel, set `kind` to `"qml"` in the manifes
 
 Expose optional `barIcon`, `barText`, `barColor`, `barProgress` (0 to 1), `barOpacity`, `barDescription`, and `tooltipRows` for the bar. A `cycle(step)` method supports middle-click and arrow-key cycling. Expose `panelWidth` and `panelComponent` (a QML Component containing the panel body) for the panel. The host provides `panelOpen` if the body declares it. Use the supplied theme object for colors.
 
-Native plugins can import shared controls and icons from `vendor/noir-ui/qml`.
+Native plugins keep their Noir UI dependency inside the plugin folder (for example `ai-usage/noir-ui`), because the host installs each plugin folder on its own: every QML import must resolve inside it.
 
 ## Security
 
@@ -96,7 +96,7 @@ Pomodoro stores its countdown state in SQLite under `$XDG_STATE_HOME/noir-shell/
 
 AI Usage is a native QML plugin. It runs in the shell process only while enabled. It reads Claude credentials from `~/.claude/.credentials.json` and polls `https://api.anthropic.com/api/oauth/usage`. Codex credentials come from `~/.codex/auth.json` and requests go to `https://chatgpt.com/backend-api/wham/usage`. Tokens and account IDs are passed to curl through stdin and kept out of logs and process arguments. Antigravity and Muse use fixed CLI commands for their own usage data. Their authentication remains with those CLIs. Quickshell cache files hold normalized usage and cooldown timestamps. Flock coordinates concurrent polling. HTTP 429 responses respect Retry-After, and requests have timeouts.
 
-Recursive clones fetch the shared Noir UI dependency from `noir-desktop/noir-ui` into `vendor/noir-ui`.
+Recursive clones fetch each plugin's Noir UI dependency from `noir-desktop/noir-ui` into the plugin folder (for example `ai-usage/noir-ui`).
 
 ## Contributing
 
