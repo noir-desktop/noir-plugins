@@ -29,18 +29,22 @@ ColumnLayout {
                 model: [
                     {
                         id: "focus",
+                        icon: "orbit",
                         label: qsTr("Focus")
                     },
                     {
                         id: "short",
+                        icon: "leaf",
                         label: qsTr("Short break")
                     },
                     {
                         id: "long",
+                        icon: "moon",
                         label: qsTr("Long break")
                     },
                     {
                         id: "timer",
+                        icon: "history",
                         label: qsTr("Timer")
                     }
                 ]
@@ -49,9 +53,11 @@ ColumnLayout {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 32
                     font.pixelSize: 12
+                    iconSize: 12
                     leftPadding: 4
                     rightPadding: 4
                     objectName: "mode-" + modelData.id
+                    iconName: modelData.icon
                     text: modelData.label
                     selected: root.service.mode === modelData.id
                     enabled: !root.service.busy && !root.service.modeLocked
@@ -107,6 +113,10 @@ ColumnLayout {
             id: entry
             Layout.fillWidth: true
             implicitHeight: 36
+            leftPadding: 12
+            rightPadding: 12
+            verticalAlignment: TextInput.AlignVCenter
+            selectByMouse: true
             placeholderText: qsTr("5m coffee break")
             Accessible.name: qsTr("Timer duration and description")
             font.family: "Inter"
@@ -115,15 +125,16 @@ ColumnLayout {
             placeholderTextColor: root.theme.mutedForeground
             maximumLength: 210
             background: Rectangle {
-                color: root.theme.surface
+                color: root.theme.background
                 radius: 6
-                border.width: entry.activeFocus ? 2 : 1
-                border.color: entry.activeFocus ? root.theme.primary : root.theme.outline
+                border.width: 1
+                border.color: entry.activeFocus ? root.theme.primary : root.theme.border
             }
             onAccepted: if (!root.service.busy && text.trim() !== "")
                 root.service.invoke("set-timer", text)
         }
         ActionButton {
+            iconName: "check"
             text: qsTr("Set")
             enabled: !root.service.busy && entry.text.trim() !== ""
             onClicked: root.service.invoke("set-timer", entry.text)
