@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.1](https://github.com/noir-desktop/noir-plugins/compare/v0.7.0...v0.7.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **ai-usage:** account for ColumnLayout row gaps in widgetHeight ([b83d396](https://github.com/noir-desktop/noir-plugins/commit/b83d396147c556032eee46c0af5818a085f573bd))
+
 ## [0.7.0](https://github.com/noir-desktop/noir-plugins/compare/v0.6.0...v0.7.0) (2026-12-21)
 
 
