@@ -41,6 +41,7 @@ Scope {
 
     readonly property int widgetWidth: 272
     readonly property int widgetHeight: 260
+    readonly property bool widgetInteractive: true
     property Component widgetComponent: Column {
         spacing: 12
         width: root.widgetWidth - 32
