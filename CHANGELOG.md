@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.7.0](https://github.com/noir-desktop/noir-plugins/compare/v0.6.0...v0.7.0) (2026-12-21)
+
+
+### Features
+
+* **ai-usage:** add desktop widget card with provider tabs ([824cb4b](https://github.com/noir-desktop/noir-plugins/commit/824cb4b5ee9e5d223f280b9b7debbbdd79092491))
+* **plugins:** cava spectrum as a desktop widget card ([0f67707](https://github.com/noir-desktop/noir-plugins/commit/0f67707b64aad0020239a658f3eddffc7494ea98))
+* **pomodoro:** add icons, uniform widget padding and noir-ui timer input ([76a80c1](https://github.com/noir-desktop/noir-plugins/commit/76a80c1084eff9a693c4fd1511d0559d635b9ce5))
+* **pomodoro:** lock active modes and share timer controls ([069f01d](https://github.com/noir-desktop/noir-plugins/commit/069f01d175d4db7615e7661d8bb98e92b3628432))
+* **pomodoro:** redesign native timer and desktop clock ([99871fc](https://github.com/noir-desktop/noir-plugins/commit/99871fc1b00ab0a64625a824a45cc0b05ce724d5))
+
+
+### Bug Fixes
+
+* **cava-visualizer:** fix bar alignment, height and idle layout ([5707ac8](https://github.com/noir-desktop/noir-plugins/commit/5707ac8d8f579377f46ec9659fd17c39c13cfce0))
+* **pomodoro:** opt widget card into clicks ([d518813](https://github.com/noir-desktop/noir-plugins/commit/d518813076ca1588d84dc004dddfd06fac7aedea))
+
 ## [0.6.0](https://github.com/noir-desktop/noir-plugins/compare/v0.5.0...v0.6.0) (2026-12-21)
 
 
