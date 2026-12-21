@@ -14,6 +14,9 @@ Noir Shell users who want a custom bar widget often dig through host internals t
 | `ai-usage` | `local.ai-usage` | AI provider quota, resets, and usage windows for Claude, Codex, Antigravity, and Muse. |
 | `pomodoro` | `local.pomodoro` | Focus sessions, short and long breaks, and standalone countdown timers. |
 | `umbriel-scratchpad` | `local.umbriel-scratchpad` | Umbriel scratchpads that hold windows, with bar count and a toggle panel. |
+| `clipboard` | `local.clipboard` | Search, copy, delete, or clear clipboard history in Noir Launcher. |
+| `obsidian-note` | `local.obsidian-note` | Search notes and create new notes through Obsidian. |
+| `translate` | `local.translate` | Translate search text and copy the result. |
 
 The `umbriel-scratchpad` plugin is native QML and requires Umbriel 1.1 or newer.
 
@@ -74,6 +77,12 @@ Configure the plugin on its own AI Usage page in Noir Shell Settings. Values liv
 | `poll_minutes` | `5` (2 to 60) |
 | `claude_user_agent` | `"claude-cli/2.1.281 (external, cli)"` |
 
+### Launcher providers
+
+Link the `clipboard`, `obsidian-note` and `translate` folders into the plugins directory, then enable them in the Plugins settings. They require Noir Launcher and a host with the launcher surface contract.
+
+Clipboard uses `cliphist` and `wl-copy`. Enter copies an entry, Delete removes it from history, and the Clear clipboard history row wipes the history. Obsidian Notes opens notes from `OBSIDIAN_VAULT` (default `~/Notes`) and offers a creation row for the current query. Translate uses `curl` and `wl-copy`; enter `en:pt hello` to select languages, or type text for automatic source detection and Portuguese output.
+
 ### Hello World
 
 Test `hello-world` directly from the terminal before enabling it in the shell:
@@ -115,6 +124,8 @@ Pomodoro declares the same settings shown on its page in this manifest example:
 ```
 
 ## Security
+
+The Translate provider sends query text to the Google Translate HTTPS endpoint at `translate.googleapis.com`, including when launcher-wide searches query enabled providers. Clipboard reads the local cliphist history and changes the Wayland clipboard on activation. Obsidian Notes reads note paths in the configured vault and invokes the local Obsidian URI handler to open or create notes.
 
 `hello-world/run` reads JSON from `stdin` without acting on it and writes `{"title": "Hello, world!"}` to `stdout`. It makes no network calls, writes no files, and spawns no subprocesses.
 

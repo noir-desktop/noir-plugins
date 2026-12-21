@@ -1,0 +1,10 @@
+{
+  "apiVersion": 1,
+  "id": "obsidian-note",
+  "name": "Obsidian Notes",
+  "version": "0.1.0",
+  "icon": "file-text",
+  "surfaces": [
+    "launcher"
+  ]
+}

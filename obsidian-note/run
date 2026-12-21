@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+"""Find and create notes through Obsidian's URI handler."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+from urllib.parse import quote
+
+
+def vault():
+    return Path(os.environ.get("OBSIDIAN_VAULT", str(Path.home() / "Notes"))).expanduser().resolve()
+
+
+def notes():
+    root = vault()
+    found = {}
+    for directory, dirs, files in os.walk(root):
+        dirs[:] = [name for name in dirs if not name.startswith(".")]
+        for name in files:
+            path = Path(directory) / name
+            if path.suffix != ".md" or name.startswith(".") or not path.resolve().is_relative_to(root):
+                continue
+            relative = str(path.relative_to(root).with_suffix(""))
+            if relative and all(char.isprintable() for char in relative):
+                found[hashlib.sha256(relative.encode()).hexdigest()] = relative
+    return found
+
+
+def query(text, limit):
+    rows = []
+    for identifier, path in sorted(notes().items(), key=lambda item: item[1].casefold()):
+        if text.casefold() in path.casefold():
+            rows.append({"id": identifier, "title": path[:120], "icon": "file-text",
+                         "actions": [{"id": "open", "label": "Open"}]})
+    title = text.strip()
+    if title and all(char.isprintable() for char in title):
+        rows = rows[:max(0, limit - 1)]
+        rows.append({"id": "create", "title": ("New note: " + title)[:120],
+                     "icon": "file-text", "actions": [{"id": "create", "label": "Create"}]})
+    return {"items": rows[:limit]}
+
+
+def activate(identifier, action, text):
+    encoded_vault = quote(vault().name, safe="")
+    if identifier == "create" and action == "create" and text.strip() and text.isprintable():
+        uri = f"obsidian://new?vault={encoded_vault}&name={quote(text.strip(), safe='')}"
+    elif action == "open":
+        uri = f"obsidian://open?vault={encoded_vault}&file={quote(notes()[identifier], safe='')}"
+    else:
+        return {"ok": False, "message": "Unknown action"}
+    subprocess.Popen(["xdg-open", uri], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                     stderr=subprocess.DEVNULL, start_new_session=True)
+    return {"ok": True}
+
+
+def main():
+    request = json.load(sys.stdin)
+    if request["action"] == "launcher.query":
+        result = query(request["query"], request["limit"])
+    elif request["action"] == "launcher.activate":
+        result = activate(request["itemId"], request["actionId"], request["query"])
+    else:
+        return 1
+    print(json.dumps(result))
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except (OSError, ValueError, KeyError):
+        raise SystemExit(1)

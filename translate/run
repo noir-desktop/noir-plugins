@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+"""Translate text using the Google Translate endpoint."""
+import json
+import re
+import subprocess
+import sys
+
+
+def translate(query):
+    source, target = "auto", "pt"
+    prefix, separator, text = query.partition(" ")
+    if re.fullmatch(r"[a-zA-Z-]{2}:[a-zA-Z-]{2}", prefix):
+        source, target = prefix.split(":")
+        query = text if separator else ""
+    if not query.strip():
+        return ""
+    result = subprocess.run(["curl", "-fsSG", "--max-time", "4",
+        "--data-urlencode", "client=gtx", "--data-urlencode", f"sl={source}",
+        "--data-urlencode", f"tl={target}", "--data-urlencode", "dt=t",
+        "--data-urlencode", f"q={query}", "https://translate.googleapis.com/translate_a/single"],
+        capture_output=True, check=True, timeout=4.5)
+    data = json.loads(result.stdout)
+    return "".join(segment[0] for segment in data[0] if segment and isinstance(segment[0], str))
+
+
+def main():
+    request = json.load(sys.stdin)
+    text = translate(request["query"])
+    if request["action"] == "launcher.query":
+        title = "".join(char if char.isprintable() else " " for char in text)[:120]
+        result = {"items": [{"id": "translation", "title": title, "icon": "globe",
+                             "actions": [{"id": "copy", "label": "Copy"}]}] if title else []}
+    elif request["action"] == "launcher.activate" and request["itemId"] == "translation" and request["actionId"] == "copy" and text:
+        subprocess.run(["wl-copy", "-n"], input=text.encode(), check=True, timeout=1)
+        result = {"ok": True}
+    else:
+        return 1
+    print(json.dumps(result))
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except (OSError, ValueError, KeyError, TypeError, IndexError, subprocess.SubprocessError):
+        raise SystemExit(1)
