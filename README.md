@@ -17,6 +17,7 @@ Noir Shell users who want a custom bar widget often dig through host internals t
 | `clipboard` | `local.clipboard` | Search, copy, delete, or clear clipboard history in Noir Launcher. |
 | `obsidian-note` | `local.obsidian-note` | Search notes and create new notes through Obsidian. |
 | `translate` | `local.translate` | Translate search text and copy the result. |
+| `cava-visualizer` | `local.cava-visualizer` | Live Cava spectrum as a desktop widget card, in bars or line shape. |
 
 The `umbriel-scratchpad` plugin is native QML and requires Umbriel 1.1 or newer.
 
@@ -77,6 +78,12 @@ Configure the plugin on its own AI Usage page in Noir Shell Settings. Values liv
 | `poll_minutes` | `5` (2 to 60) |
 | `claude_user_agent` | `"claude-cli/2.1.281 (external, cli)"` |
 
+### Cava Visualizer
+
+Link the `cava-visualizer` folder into the plugins directory, then enable **Visualizer** in the Plugins settings. It requires a Noir Shell release with the `widgets` plugin surface. Add it on the Widgets page in Settings; the card drags, drops and moves like the built-in cards.
+
+The card draws the shell's shared 24-band Cava frame while music plays and idles with flat bars and a "Nothing playing" caption otherwise. The plugin never spawns its own Cava process. Configure the shape (`bars` or `line`) and the color (`accent`, `secondary` or `foreground`) on its settings page.
+
 ### Launcher providers
 
 Link the `clipboard`, `obsidian-note` and `translate` folders into the plugins directory, then enable them in the Plugins settings. They require Noir Launcher and a host with the launcher surface contract.
@@ -106,7 +113,7 @@ To build your own plugin, create a folder named `<id>` (lowercase letters, digit
 
 For a long-running service or custom panel, set `kind` to `"qml"` in the manifest and provide `Plugin.qml` in the plugin folder. The host instantiates it once when enabled and destroys it when disabled. Declare the required properties `pluginVersion` (string), `theme` (var), and `configDir` (string).
 
-Expose optional `barIcon`, `barText`, `barColor`, `barProgress` (0 to 1), `barOpacity`, `barDescription`, and `tooltipRows` for the bar. A `cycle(step)` method supports middle-click and arrow-key cycling. Expose `panelWidth` and `panelComponent` (a QML Component containing the panel body) for the panel. The host provides `panelOpen` if the body declares it. Use the supplied theme object for colors.
+Expose optional `barIcon`, `barText`, `barColor`, `barProgress` (0 to 1), `barOpacity`, `barDescription`, and `tooltipRows` for the bar. A `cycle(step)` method supports middle-click and arrow-key cycling. Expose `panelWidth` and `panelComponent` (a QML Component containing the panel body) for the panel. The host provides `panelOpen` if the body declares it. For the `widgets` surface, expose `widgetWidth` and `widgetHeight` (the card size in px) and `widgetComponent` (a QML Component with the card body); set `wantsSpectrum` to `true` and declare `property var spectrum` to receive the shell's 24-band Cava frame on every frame. Use the supplied theme object for colors.
 
 Native plugins import Noir UI through the `noir-ui` link the host keeps inside the plugin folder: on every rescan the shell points `<plugin>/noir-ui` at its own Noir UI copy, so every QML import still resolves inside the plugin folder. Never vendor Noir UI inside a plugin; a real `noir-ui` file or directory owned by you always wins over the host link.
 
