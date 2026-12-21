@@ -5,6 +5,7 @@
   "version": "0.1.0",
   "icon": "chart-line",
   "kind": "qml",
+  "surfaces": ["bar", "widgets"],
   "settings": [
     {"key":"show_codex","type":"boolean","label":"Show Codex","default":true},
     {"key":"show_agy","type":"boolean","label":"Show Antigravity","default":true},

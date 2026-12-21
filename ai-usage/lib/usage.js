@@ -611,6 +611,67 @@ function cliOutcome(provider, exitCode, text, nowMs) {
   return { kind: kind, snapshot: null };
 }
 
+// Every provider state the panel and the widget branch on. The panel
+// keeps its longer qsTr messages with the provider name in UsagePanel.qml
+// (.pragma libraries cannot call qsTr); the widget uses SHORT_STATE_TEXT.
+var USAGE_STATES = ["loading", "signed-out", "expired", "not-installed", "no-usage", "stale", "error", "ready"];
+
+var SHORT_STATE_TEXT = {
+  "loading": "--",
+  "signed-out": "Signed out",
+  "expired": "Expired",
+  "not-installed": "Not installed",
+  "no-usage": "No usage",
+  "error": "Unavailable"
+};
+
+function shortStateText(state) {
+  return Object.prototype.hasOwnProperty.call(SHORT_STATE_TEXT, state) ? SHORT_STATE_TEXT[state] : "--";
+}
+
+// Pure model behind the desktop widget card. serviceLike is
+// { providers: { <id>: { state, snapshot, enabled } }, enabledIds, current }
+// with plain objects in tests and the QML service in the shell.
+function widgetModel(serviceLike, nowMs) {
+  var providers = serviceLike && isPlainObject(serviceLike.providers) ? serviceLike.providers : {};
+  var enabledIds = serviceLike && Array.isArray(serviceLike.enabledIds) ? serviceLike.enabledIds : [];
+  var current = serviceLike ? serviceLike.current : "";
+  var tabs = [];
+  for (var i = 0; i < enabledIds.length; i++) {
+    var id = enabledIds[i];
+    tabs.push({ id: id, short: providerShort(id), icon: providerIcon(id), selected: id === current });
+  }
+  var entry = Object.prototype.hasOwnProperty.call(providers, current) ? providers[current] : null;
+  var state = entry && typeof entry.state === "string" ? entry.state : "loading";
+  var rows = [];
+  var text = "";
+  if (state !== "ready" && state !== "stale") {
+    text = shortStateText(state);
+  } else {
+    var snapshot = entry && entry.snapshot ? project(entry.snapshot, nowMs) : null;
+    var cards = snapshot ? groupWindows(snapshot).reduce(function (acc, group) {
+      return acc.concat(group.cards);
+    }, []) : [];
+    var windows = cards.slice(0, 3);
+    if (windows.length === 0) {
+      text = "--";
+    } else {
+      var dim = state === "stale";
+      for (var j = 0; j < windows.length; j++) {
+        var window = windows[j];
+        rows.push({
+          title: cardTitle(window, snapshot.provider),
+          percentText: Math.round(window.percent) + "%",
+          percent: window.percent,
+          status: status(window, nowMs),
+          dim: dim
+        });
+      }
+    }
+  }
+  return { tabs: tabs, rows: rows, text: text };
+}
+
 function tooltipRows(provider, plan, snapshot, nowMs) {
   const rows = [{ label: plan ? provider : "Provider", value: plan || provider }];
   if (snapshot && snapshot.windows) {

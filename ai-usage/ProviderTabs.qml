@@ -12,6 +12,9 @@ RowLayout {
 
   required property var providers
   required property string current
+  // Compact mode squeezes the tabs into a narrow widget card: smaller type
+  // and icon, same 36 px height. The panel keeps the default false.
+  property bool compact: false
   signal picked(string provider)
 
   spacing: 4
@@ -68,11 +71,11 @@ RowLayout {
           id: labelRow
 
           anchors.centerIn: parent
-          spacing: 8
+          spacing: root.compact ? 6 : 8
 
           NoirUi.Icon {
-            Layout.preferredWidth: 16
-            Layout.preferredHeight: 16
+            Layout.preferredWidth: root.compact ? 14 : 16
+            Layout.preferredHeight: root.compact ? 14 : 16
             name: UsageLogic.providerIcon(tab.modelData)
             tint: tab.tint
           }
@@ -81,7 +84,7 @@ RowLayout {
             text: tab.text
             color: tab.tint
             font.family: "Inter"
-            font.pixelSize: 13
+            font.pixelSize: root.compact ? 12 : 13
             font.weight: Font.Medium
           }
         }

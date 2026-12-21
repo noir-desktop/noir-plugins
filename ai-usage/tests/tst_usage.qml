@@ -210,6 +210,70 @@ TestCase {
     compare(UsageLogic.rateLimitRetryAt(new Date(now - 1000).toUTCString(), now, interval), now + interval);
   }
 
+  function widget_like(state, windows) {
+    return {
+      providers: {
+        claude: { state: state, snapshot: windows ? { provider: "claude", plan: "Pro", windows: windows, fetchedAt: 0 } : null, enabled: true },
+        codex: { state: "loading", snapshot: null, enabled: true }
+      },
+      enabledIds: ["claude", "codex"],
+      current: "claude"
+    };
+  }
+
+  function test_usage_states_list() {
+    compare(UsageLogic.USAGE_STATES, ["loading", "signed-out", "expired", "not-installed", "no-usage", "stale", "error", "ready"]);
+  }
+
+  function test_widget_model_tabs() {
+    const model = UsageLogic.widgetModel(widget_like("ready", [{ id: "session", percent: 10, startMs: 0, endMs: 1000 }]), 500);
+    compare(model.tabs.length, 2);
+    compare(model.tabs[0], { id: "claude", short: "Claude", icon: "asterisk", selected: true });
+    compare(model.tabs[1], { id: "codex", short: "Codex", icon: "terminal", selected: false });
+    compare(model.text, "");
+  }
+
+  function test_widget_model_state_texts() {
+    const cases = [
+      ["loading", "--"], ["signed-out", "Signed out"], ["expired", "Expired"],
+      ["not-installed", "Not installed"], ["no-usage", "No usage"], ["error", "Unavailable"]
+    ];
+    for (const [state, text] of cases) {
+      const model = UsageLogic.widgetModel(widget_like(state, null), 0);
+      compare(model.text, text);
+      compare(model.rows, []);
+    }
+    compare(UsageLogic.widgetModel(widget_like("ready", []), 0).text, "--");
+    compare(UsageLogic.widgetModel(widget_like("ready", null), 0).text, "--");
+  }
+
+  function test_widget_model_rows() {
+    const windows = [
+      { id: "session", percent: 95, startMs: 0, endMs: 1000 },
+      { id: "weekly", percent: 80, startMs: 0, endMs: 1000 },
+      { id: "weekly-opus", percent: 50, startMs: 0, endMs: 1000 }
+    ];
+    const model = UsageLogic.widgetModel(widget_like("ready", windows), 500);
+    compare(model.text, "");
+    compare(model.rows.length, 3);
+    compare(model.rows[0], { title: "Session (5h)", percentText: "95%", percent: 95, status: "critical", dim: false });
+    compare(model.rows[1], { title: "Weekly", percentText: "80%", percent: 80, status: "ahead", dim: false });
+    compare(model.rows[2], { title: "Weekly Opus", percentText: "50%", percent: 50, status: "ok", dim: false });
+  }
+
+  function test_widget_model_stale_and_clamp() {
+    const windows = [
+      { id: "session", percent: 10, startMs: 0, endMs: 1000 },
+      { id: "weekly", percent: 20, startMs: 0, endMs: 1000 },
+      { id: "weekly-opus", percent: 30, startMs: 0, endMs: 1000 },
+      { id: "weekly-sonnet", percent: 40, startMs: 0, endMs: 1000 }
+    ];
+    const model = UsageLogic.widgetModel(widget_like("stale", windows), 500);
+    compare(model.text, "");
+    compare(model.rows.length, 3);
+    verify(model.rows.every(row => row.dim));
+  }
+
   function test_spoken_texts() {
     var nowMs = 1000000000000;
     compare(UsageLogic.spokenCountdown((4 * 3600 + 5 * 60) * 1000), "4 hours 5 minutes");

@@ -69,7 +69,7 @@ The Umbriel Scratchpad bar item shows the number of scratchpads that currently h
 
 Install `ai-usage` using the same symlink procedure, then enable **AI Usage** in the Plugins settings. It requires Noir Shell with native QML plugin support, curl 7.84 or newer, and flock from util-linux. Antigravity and Muse also require their respective CLI programs.
 
-Open the bar item to view quota windows, time until reset, usage pace and extra usage. Select a provider in the panel or middle-click the bar item to cycle providers. The refresh button respects provider cooldowns.
+Open the bar item to view quota windows, time until reset, usage pace and extra usage. Select a provider in the panel or middle-click the bar item to cycle providers. The refresh button respects provider cooldowns. Add AI Usage from the Widgets page to place its desktop card: provider tabs plus the selected provider's windows, sharing the selection with the bar item and the panel.
 
 Configure the plugin on its own AI Usage page in Noir Shell Settings. Values live in `$XDG_CONFIG_HOME/noir-shell/ai-usage.json` (default `~/.config/noir-shell/ai-usage.json`). If that file does not exist, valid `ai_usage` values in the shell `config.json` migrate once into `ai-usage.json`; the shell config is never edited or deleted.
 
@@ -115,7 +115,7 @@ To build your own plugin, create a folder named `<id>` (lowercase letters, digit
 
 For a long-running service or custom panel, set `kind` to `"qml"` in the manifest and provide `Plugin.qml` in the plugin folder. The host instantiates it once when enabled and destroys it when disabled. Declare the required properties `pluginVersion` (string), `theme` (var), and `configDir` (string).
 
-Expose optional `barIcon`, `barText`, `barColor`, `barProgress` (0 to 1), `barOpacity`, `barDescription`, and `tooltipRows` for the bar. A `cycle(step)` method supports middle-click and arrow-key cycling. Expose `panelWidth` and `panelComponent` (a QML Component containing the panel body) for the panel. The host provides `panelOpen` if the body declares it. For the `widgets` surface, expose `widgetWidth` and `widgetHeight` (the card size in px) and `widgetComponent` (a QML Component with the card body); set `wantsSpectrum` to `true` and declare `property var spectrum` to receive the shell's 24-band Cava frame on every frame. Use the supplied theme object for colors.
+Expose optional `barIcon`, `barText`, `barColor`, `barProgress` (0 to 1), `barOpacity`, `barDescription`, and `tooltipRows` for the bar. A `cycle(step)` method supports middle-click and arrow-key cycling. Expose `panelWidth` and `panelComponent` (a QML Component containing the panel body) for the panel. The host provides `panelOpen` if the body declares it. For the `widgets` surface, expose `widgetWidth` and `widgetHeight` (the card size in px) and `widgetComponent` (a QML Component with the card body); set `widgetInteractive` to `true` when the card needs clicks, since the default `false` leaves it click-through outside edit mode. Set `wantsSpectrum` to `true` and declare `property var spectrum` to receive the shell's 24-band Cava frame on every frame. Use the supplied theme object for colors.
 
 Native plugins import Noir UI through the `noir-ui` link the host keeps inside the plugin folder: on every rescan the shell points `<plugin>/noir-ui` at its own Noir UI copy, so every QML import still resolves inside the plugin folder. Never vendor Noir UI inside a plugin; a real `noir-ui` file or directory owned by you always wins over the host link.
 

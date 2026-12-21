@@ -27,6 +27,9 @@ ColumnLayout {
   spacing: 12
 
   function statusMessage(): string {
+    if (!UsageLogic.USAGE_STATES.includes(provider.state)) {
+      return "";
+    }
     const name = UsageLogic.providerName(service.barProvider);
     switch (provider.state) {
     case "loading": return qsTr("Reading usage…");

@@ -35,6 +35,21 @@ Scope {
     theme: root.theme
   }
 
+  readonly property int widgetWidth: 320
+  readonly property var widgetData: UsageLogic.widgetModel({
+    providers: root.providers,
+    enabledIds: root.enabledProviders,
+    current: root.barProvider
+  }, root.nowMs)
+  readonly property int widgetRows: root.widgetData.text !== "" ? 1 : Math.min(3, Math.max(1, root.widgetData.rows.length))
+  // WidgetCard draws no title row, only 16 px padding: 32 + tabs 36 + gap 8 + 40 per row.
+  readonly property int widgetHeight: 76 + 40 * root.widgetRows
+  readonly property bool widgetInteractive: true
+  property Component widgetComponent: UsageWidget {
+    service: root
+    theme: root.theme
+  }
+
   function cycle(step: int): void {
     selectProvider(UsageLogic.nextProvider(enabledProviders, barProvider, step));
   }
