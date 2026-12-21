@@ -17,7 +17,7 @@ Scope {
 
   readonly property bool wantsSpectrum: true
   readonly property int widgetWidth: 336
-  readonly property int widgetHeight: 154
+  readonly property int widgetHeight: 104
 
   property var spectrum: []
 
@@ -38,77 +38,73 @@ Scope {
     return typeof value === "number" && isFinite(value) ? value : 0;
   }
 
-  function linePath(): string {
-    var points = "";
+  function linePoints(): var {
+    const pts = [];
     for (let i = 0; i < 24; i++) {
-      const x = (i * 304 / 23).toFixed(1);
-      const y = root.live ? (70 - bandAt(i) * 66).toFixed(1) : "68";
-      points += (i === 0 ? "M" : "L") + x + "," + y;
+      const x = i * 304 / 23;
+      const y = root.live ? 70 - root.bandAt(i) * 66 : 68;
+      pts.push(Qt.point(x, y));
     }
-    return points;
+    return pts;
   }
 
   property Component widgetComponent: Item {
     width: 304
+    height: 72
+    implicitHeight: 72
 
-    Column {
-      width: parent.width
-      spacing: 5
+    Row {
+      visible: root.shape === "bars"
+      height: parent.height
+      anchors.bottom: parent.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      spacing: 4
 
-      Item {
-        width: parent.width
-        height: 72
+      Repeater {
+        model: 24
 
-        Row {
-          visible: root.shape === "bars"
+        Rectangle {
+          required property int index
+
+          readonly property real band: root.bandAt(index)
           anchors.bottom: parent.bottom
-          anchors.horizontalCenter: parent.horizontalCenter
-          spacing: 4
-
-          Repeater {
-            model: 24
-
-            Rectangle {
-              required property int index
-
-              readonly property real band: bandAt(index)
-              width: 8
-              height: root.live ? Math.max(4, Math.round(band * 72)) : 4
-              radius: 2
-              color: root.barColor
-              opacity: root.live ? 1 : 0.4
-            }
-          }
-        }
-
-        Shape {
-          visible: root.shape === "line"
-          width: parent.width
-          height: parent.height
-
-          ShapePath {
-            strokeColor: root.barColor
-            strokeWidth: 2
-            fillColor: "transparent"
-            capStyle: ShapePath.RoundCap
-            joinStyle: ShapePath.RoundJoin
-
-            PathPolyline {
-              path: linePath()
-            }
-          }
+          width: 8
+          height: root.live ? Math.max(4, Math.round(band * 72)) : 4
+          radius: 2
+          color: root.barColor
+          opacity: root.live ? 1 : 0.4
         }
       }
+    }
 
-      Text {
-        width: parent.width
-        color: theme.mutedForeground
-        font.family: "Inter"
-        font.pixelSize: 12
-        horizontalAlignment: Text.AlignHCenter
-        text: qsTr("Nothing playing")
-        visible: !root.live
+    Shape {
+      visible: root.shape === "line"
+      width: parent.width
+      height: parent.height
+
+      ShapePath {
+        strokeColor: root.barColor
+        strokeWidth: 2
+        fillColor: "transparent"
+        capStyle: ShapePath.RoundCap
+        joinStyle: ShapePath.RoundJoin
+
+        PathPolyline {
+          path: root.linePoints()
+        }
       }
+    }
+
+    Text {
+      width: parent.width
+      anchors.top: parent.top
+      anchors.topMargin: 16
+      color: theme.mutedForeground
+      font.family: "Inter"
+      font.pixelSize: 12
+      horizontalAlignment: Text.AlignHCenter
+      text: qsTr("Nothing playing")
+      visible: !root.live
     }
   }
 }
