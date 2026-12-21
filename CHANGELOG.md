@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/noir-desktop/noir-plugins/compare/v0.5.0...v0.6.0) (2026-12-21)
+
+
+### Features
+
+* **plugins:** add clipboard notes and translation providers ([71d76a7](https://github.com/noir-desktop/noir-plugins/commit/71d76a7245da24fe38d10a9b1dbec18cbbc7711f))
+
 ## [0.5.0](https://github.com/noir-desktop/noir-plugins/compare/v0.4.0...v0.5.0) (2026-12-19)
 
 
