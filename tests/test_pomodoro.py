@@ -157,6 +157,48 @@ class PomodoroTest(unittest.TestCase):
         self.assertEqual(state.mode, "focus")
         self.assertEqual(state.remaining, 1500000)
 
+    def test_direct_modes_and_custom_timer(self):
+        state = pomodoro.State()
+        state.apply("short", 1000)
+        self.assertEqual(state.mode, "short")
+        state.apply("long", 1000)
+        self.assertEqual(state.remaining, 900000)
+        state.apply("focus", 1000)
+        self.assertEqual(state.mode, "focus")
+        state.apply("timer", 1000)
+        state.apply("set-timer", 1000, {"text": "2m Coffee break"})
+        self.assertEqual(state.response()["label"], "Coffee break")
+        self.assertEqual(state.deadline, 121000)
+        state.apply("add-minute", 2000)
+        self.assertEqual(state.deadline, 181000)
+        self.assertEqual(state.total, 180000)
+        state.apply("pause", 61000)
+        state.apply("add-minute", 62000)
+        self.assertEqual(state.remaining, 180000)
+        self.assertEqual(state.deadline, 0)
+
+    def test_timer_duration_formats_and_recent_entries(self):
+        state = pomodoro.State(mode="timer", remaining=0)
+        for text, seconds in (
+            ("90s Tea", 90),
+            ("1h30 Reading", 5400),
+            ("1:30 Tea", 90),
+        ):
+            state.apply("set-timer", 1000, {"text": text})
+            self.assertEqual(state.total, seconds * 1000)
+        self.assertEqual(len(state.response()["recentTimers"]), 2)
+        state.apply("reset", 1000)
+        state.apply("set-timer", 1000, {"text": "5m"})
+        self.assertEqual(state.response()["recentTimers"][0]["text"], "5m")
+
+    def test_invalid_custom_timer_preserves_state(self):
+        state = pomodoro.State()
+        state.apply("timer", 1000)
+        for value in ("0m", "999999h", "", None, "2m " + "x" * 201):
+            with self.assertRaises(ValueError):
+                state.apply("set-timer", 1000, {"text": value})
+            self.assertEqual(state.remaining, 0)
+
     def test_concurrent_refresh_completes_once(self):
         with (
             tempfile.TemporaryDirectory() as tmp,
@@ -206,6 +248,29 @@ class PomodoroTest(unittest.TestCase):
                 env=env,
             )
             self.assertNotEqual(result.returncode, 0)
+
+    def test_custom_timer_adapter_persists_recent_entry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            env = dict(os.environ, XDG_STATE_HOME=tmp)
+
+            def invoke(action, **extra):
+                result = subprocess.run(
+                    [str(PLUGIN / "run")],
+                    input=json.dumps({"apiVersion": 1, "action": action, **extra}),
+                    text=True,
+                    capture_output=True,
+                    env=env,
+                    check=True,
+                )
+                return json.loads(result.stdout)
+
+            invoke("timer")
+            started = invoke("set-timer", text="90s Tea")
+            self.assertEqual(started["label"], "Tea")
+            self.assertEqual(started["durationMs"], 90000)
+            self.assertEqual(invoke("refresh")["deadlineMs"], started["deadlineMs"])
+            cleared = invoke("reset")
+            self.assertEqual(cleared["recentTimers"][0]["text"], "90s Tea")
 
     def test_adapter_accepts_settings(self):
         with tempfile.TemporaryDirectory() as tmp:

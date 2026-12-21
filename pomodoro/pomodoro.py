@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import sqlite3
 import subprocess
 import time
@@ -27,6 +28,10 @@ ACTIONS = {
     "skip",
     "timer",
     "focus",
+    "short",
+    "long",
+    "set-timer",
+    "add-minute",
     *PRESETS,
 }
 
@@ -60,6 +65,39 @@ def settings_from(request):
     )
 
 
+def parse_timer(text):
+    if not isinstance(text, str) or not 1 <= len(text) <= 210:
+        raise ValueError("Invalid timer")
+    parts = text.strip().split(maxsplit=1)
+    if not parts:
+        raise ValueError("Invalid timer")
+    token = parts[0].lower()
+    label = parts[1] if len(parts) == 2 else ""
+    if len(label) > 200 or any(ord(char) < 32 for char in label):
+        raise ValueError("Invalid label")
+    unit = re.fullmatch(r"([0-9]{1,5})(s|m|min|h)?", token)
+    hours = re.fullmatch(r"([0-9]{1,2})h([0-5]?[0-9])m?", token)
+    clock = re.fullmatch(r"([0-9]{1,4}):([0-5][0-9])(?::([0-5][0-9]))?", token)
+    if unit:
+        amount, suffix = unit.groups()
+        seconds = (
+            int(amount) * {"s": 1, "m": 60, "min": 60, "h": 3600, None: 60}[suffix]
+        )
+    elif hours:
+        hour, minute = map(int, hours.groups())
+        seconds = hour * 3600 + minute * 60
+    elif clock:
+        first, second, third = clock.groups()
+        seconds = int(first) * 60 + int(second)
+        if third is not None:
+            seconds = seconds * 60 + int(third)
+    else:
+        raise ValueError("Invalid timer")
+    if not 1 <= seconds <= 86400:
+        raise ValueError("Invalid timer")
+    return seconds, label
+
+
 @dataclass
 class State:
     mode: str = "focus"
@@ -67,7 +105,9 @@ class State:
     deadline: int = 0
     completed: int = 0
     total: int = 0
+    label: str = ""
     settings: Settings = field(default_factory=Settings)
+    recent_timers: list = field(default_factory=list)
 
     def __post_init__(self):
         if isinstance(self.settings, dict):
@@ -96,6 +136,7 @@ class State:
 
     def select(self, mode):
         self.mode = mode
+        self.label = ""
         self.deadline = 0
         durations = {
             "focus": self.settings.focus,
@@ -125,8 +166,27 @@ class State:
             self.advance(finished=True)
         return message
 
-    def apply(self, action, now):
-        if action in PRESETS and self.mode == "timer" and not self.deadline:
+    def apply(self, action, now, request=None):
+        if action == "set-timer" and self.mode == "timer":
+            text = request.get("text") if isinstance(request, dict) else None
+            seconds, label = parse_timer(text)
+            self.label = label
+            self.remaining = self.total = seconds * 1000
+            self.deadline = now + self.remaining
+            entry = {"seconds": seconds, "label": label, "text": text.strip()}
+            self.recent_timers = [entry] + [
+                item
+                for item in self.recent_timers
+                if (item["seconds"], item["label"]) != (seconds, label)
+            ][:3]
+        elif action == "add-minute" and self.mode == "timer" and self.total:
+            if self.total + MINUTE <= 86400_000:
+                self.total += MINUTE
+                self.remaining += MINUTE
+                if self.deadline:
+                    self.deadline += MINUTE
+        elif action in PRESETS and self.mode == "timer" and not self.deadline:
+            self.label = ""
             self.remaining = PRESETS[action] * MINUTE
             self.total = self.remaining
             self.deadline = now + self.remaining
@@ -141,9 +201,8 @@ class State:
             self.advance(finished=False)
         elif action == "timer" and self.mode != "timer":
             self.select("timer")
-        elif action == "focus" and self.mode == "timer":
-            self.select("focus")
-            self.completed = 0
+        elif action in DURATIONS and action != self.mode:
+            self.select(action)
 
     def response(self):
         label = LABELS[self.mode]
@@ -187,6 +246,11 @@ class State:
             )
         response = {
             "title": title,
+            "mode": self.mode,
+            "label": self.label,
+            "completed": self.completed,
+            "sessions": self.settings.sessions,
+            "recentTimers": self.recent_timers,
             "detail": detail,
             "actions": [{"id": key, "label": text} for key, text in controls],
         }
@@ -225,7 +289,7 @@ def invoke(action, request=None):
         message = state.expire(now)
         # A click from the expired phase must not mutate the new phase.
         if message is None:
-            state.apply(action, now)
+            state.apply(action, now, request)
         db.execute(
             "INSERT INTO state VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET data = excluded.data",
             (json.dumps(asdict(state)),),
