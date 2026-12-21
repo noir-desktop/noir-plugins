@@ -22,6 +22,7 @@ PRESETS = {"timer-5": 5, "timer-10": 10, "timer-30": 30}
 ACTIONS = {
     "refresh",
     "start",
+    "toggle",
     "pause",
     "resume",
     "reset",
@@ -108,6 +109,7 @@ class State:
     label: str = ""
     settings: Settings = field(default_factory=Settings)
     recent_timers: list = field(default_factory=list)
+    mode_locked: bool | None = None
 
     def __post_init__(self):
         if isinstance(self.settings, dict):
@@ -134,8 +136,16 @@ class State:
                 else DURATIONS.get(self.mode, self.remaining)
             )
 
+        if self.mode_locked is None:
+            self.mode_locked = bool(
+                self.deadline
+                or (self.mode == "timer" and self.remaining)
+                or 0 < self.remaining < self.total
+            )
+
     def select(self, mode):
         self.mode = mode
+        self.mode_locked = False
         self.label = ""
         self.deadline = 0
         durations = {
@@ -167,12 +177,17 @@ class State:
         return message
 
     def apply(self, action, now, request=None):
+        if action == "toggle":
+            action = "pause" if self.deadline else "start"
+        if action in LABELS and self.mode_locked:
+            return
         if action == "set-timer" and self.mode == "timer":
             text = request.get("text") if isinstance(request, dict) else None
             seconds, label = parse_timer(text)
             self.label = label
             self.remaining = self.total = seconds * 1000
             self.deadline = now + self.remaining
+            self.mode_locked = True
             entry = {"seconds": seconds, "label": label, "text": text.strip()}
             self.recent_timers = [entry] + [
                 item
@@ -190,8 +205,10 @@ class State:
             self.remaining = PRESETS[action] * MINUTE
             self.total = self.remaining
             self.deadline = now + self.remaining
+            self.mode_locked = True
         elif action in {"start", "resume"} and not self.deadline and self.remaining:
             self.deadline = now + self.remaining
+            self.mode_locked = True
         elif action == "pause" and self.deadline:
             self.remaining = max(0, self.deadline - now)
             self.deadline = 0
@@ -206,28 +223,21 @@ class State:
 
     def response(self):
         label = LABELS[self.mode]
-        durations = {
-            "focus": self.settings.focus,
-            "short": self.settings.short_break,
-            "long": self.settings.long_break,
-        }
-        duration = durations.get(self.mode, DURATIONS.get(self.mode, self.remaining))
         if self.deadline:
             title = label
             controls = [("pause", "Pause"), ("reset", "Reset")]
         elif self.remaining:
             title = label
             controls = (
-                [("resume", "Resume")]
-                if self.mode == "timer" or self.remaining < duration
-                else [("start", "Start")]
+                [("resume", "Resume")] if self.mode_locked else [("start", "Start")]
             )
             controls.append(("reset", "Reset"))
         else:
             title = "Timer"
             controls = [(key, f"{minutes} min") for key, minutes in PRESETS.items()]
         if self.mode == "timer":
-            controls.append(("focus", "Pomodoro"))
+            if not self.mode_locked:
+                controls.append(("focus", "Pomodoro"))
             detail = (
                 "Choose a duration"
                 if not self.remaining
@@ -236,17 +246,20 @@ class State:
                 else "Paused"
             )
         else:
-            controls.extend([("skip", "Skip phase"), ("timer", "Timer")])
+            controls.append(("skip", "Skip phase"))
+            if not self.mode_locked:
+                controls.append(("timer", "Timer"))
             detail = f"{self.completed}/{self.settings.sessions} focus sessions · " + (
                 "Running"
                 if self.deadline
                 else "Ready"
-                if self.remaining == duration
+                if not self.mode_locked
                 else "Paused"
             )
         response = {
             "title": title,
             "mode": self.mode,
+            "modeLocked": self.mode_locked,
             "label": self.label,
             "completed": self.completed,
             "sessions": self.settings.sessions,

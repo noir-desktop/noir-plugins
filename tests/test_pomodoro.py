@@ -191,6 +191,76 @@ class PomodoroTest(unittest.TestCase):
         state.apply("set-timer", 1000, {"text": "5m"})
         self.assertEqual(state.response()["recentTimers"][0]["text"], "5m")
 
+    def test_toggle_starts_pauses_and_resumes_current_clock(self):
+        for mode in ("focus", "short", "long"):
+            with self.subTest(mode=mode):
+                state = pomodoro.State()
+                state.apply(mode, 1000)
+                state.apply("toggle", 1000)
+                deadline = state.deadline
+                self.assertGreater(deadline, 1000)
+                state.apply("toggle", 2000)
+                self.assertEqual(state.deadline, 0)
+                self.assertEqual(state.remaining, deadline - 2000)
+                state.apply("toggle", 3000)
+                self.assertEqual(state.deadline, deadline + 1000)
+                self.assertEqual(state.mode, mode)
+
+    def test_toggle_timer_requires_a_duration(self):
+        state = pomodoro.State()
+        state.apply("timer", 1000)
+        state.apply("toggle", 1000)
+        self.assertEqual(state.deadline, 0)
+        state.apply("set-timer", 1000, {"text": "5m"})
+        state.apply("toggle", 2000)
+        self.assertEqual(state.deadline, 0)
+        state.apply("toggle", 3000)
+        self.assertEqual(state.deadline, 302000)
+        self.assertEqual(state.mode, "timer")
+
+    def test_mode_switch_requires_stopped_clock(self):
+        for mode in ("focus", "short", "long", "timer"):
+            with self.subTest(mode=mode):
+                state = pomodoro.State()
+                state.apply(mode, 1000)
+                if mode == "timer":
+                    state.apply("set-timer", 1000, {"text": "5m"})
+                else:
+                    state.apply("start", 1000)
+                self.assertTrue(state.response()["modeLocked"])
+                target = "short" if mode == "focus" else "focus"
+                state.apply(target, 1000)
+                self.assertEqual(state.mode, mode)
+                state.apply("pause", 1000)
+                self.assertEqual(state.remaining, state.total)
+                state = pomodoro.State(**vars(state))
+                self.assertTrue(state.response()["modeLocked"])
+                state.apply(target, 1002)
+                self.assertEqual(state.mode, mode)
+                state.apply("reset", 1003)
+                self.assertFalse(state.response()["modeLocked"])
+                state.apply(target, 1004)
+                self.assertEqual(state.mode, target)
+
+    def test_mode_unlocks_after_completion_and_skip(self):
+        state = pomodoro.State()
+        state.apply("start", 1000)
+        state.expire(state.deadline)
+        self.assertFalse(state.response()["modeLocked"])
+        state.apply("start", 1000)
+        state.apply("skip", 1001)
+        self.assertFalse(state.response()["modeLocked"])
+        state.apply("timer", 1001)
+        state.apply("timer-5", 1001)
+        state.expire(state.deadline)
+        self.assertFalse(state.response()["modeLocked"])
+
+    def test_legacy_paused_state_is_locked(self):
+        state = pomodoro.State(mode="short", remaining=120000, total=300000)
+        self.assertTrue(state.response()["modeLocked"])
+        state.apply("timer", 1000)
+        self.assertEqual(state.mode, "short")
+
     def test_invalid_custom_timer_preserves_state(self):
         state = pomodoro.State()
         state.apply("timer", 1000)

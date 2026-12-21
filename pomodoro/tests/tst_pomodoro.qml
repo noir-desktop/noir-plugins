@@ -10,6 +10,7 @@ Item {
         property string mode: "focus"
         property bool busy: false
         property bool running: false
+        property bool modeLocked: false
         property real progress: 1
         property real total: 1500000
         property real remaining: 1500000
@@ -44,6 +45,45 @@ Item {
     TestCase {
         name: "PomodoroKeyboard"
         when: windowShown
+        function test_tabsLockedUntilStopped() {
+            const tabs = ["focus", "short", "long", "timer"];
+            mock.modeLocked = true;
+            mock.running = true;
+            for (const mode of tabs)
+                verify(!findChild(panel, "mode-" + mode).enabled);
+            mock.running = false;
+            for (const mode of tabs)
+                verify(!findChild(panel, "mode-" + mode).enabled);
+            mock.modeLocked = false;
+            for (const mode of tabs)
+                verify(findChild(panel, "mode-" + mode).enabled);
+        }
+
+        function test_sessionControls() {
+            const controls = findChild(panel, "sessionControls");
+            verify(controls !== null);
+            const reset = findChild(controls, "resetTimer");
+            const toggle = findChild(controls, "toggleTimer");
+            const skip = findChild(controls, "skipTimer");
+            verify(reset !== null);
+            verify(toggle !== null);
+            verify(skip !== null);
+            mock.mode = "focus";
+            mock.running = true;
+            reset.clicked();
+            compare(mock.action, "reset");
+            toggle.clicked();
+            compare(mock.action, "pause");
+            skip.clicked();
+            compare(mock.action, "skip");
+            mock.mode = "timer";
+            compare(skip.text, "+1 min");
+            skip.clicked();
+            compare(mock.action, "add-minute");
+            mock.mode = "focus";
+            mock.running = false;
+        }
+
         function test_selectAndToggle() {
             const mode = findChild(panel, "mode-short");
             verify(mode !== null);

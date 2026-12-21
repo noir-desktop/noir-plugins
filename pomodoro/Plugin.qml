@@ -20,6 +20,7 @@ Scope {
     property bool processStarted: false
     readonly property bool busy: worker.running
     readonly property string mode: snapshot?.mode ?? "focus"
+    readonly property bool modeLocked: snapshot?.modeLocked ?? true
     readonly property bool running: (snapshot?.deadlineMs ?? 0) > 0
     readonly property real total: snapshot?.durationMs ?? 0
     readonly property real remaining: Math.max(0, running ? snapshot.deadlineMs - nowMs : snapshot?.remainingMs ?? 0)
@@ -38,11 +39,11 @@ Scope {
         theme: root.theme
     }
 
-    readonly property int widgetWidth: 240
-    readonly property int widgetHeight: 260
+    readonly property int widgetWidth: 272
+    readonly property int widgetHeight: 288
     property Component widgetComponent: Column {
         spacing: 12
-        width: 208
+        width: root.widgetWidth - 32
 
         CountdownFace {
             anchors.horizontalCenter: parent.horizontalCenter
@@ -51,15 +52,15 @@ Scope {
             theme: root.theme
         }
 
-        PomodoroButton {
+        PomodoroControls {
             anchors.horizontalCenter: parent.horizontalCenter
+            service: root
             theme: root.theme
-            emphasized: true
-            text: root.running ? qsTr("Pause") : root.remaining < root.total ? qsTr("Resume") : qsTr("Start")
-            enabled: !root.busy && root.remaining > 0
-            Accessible.name: text
-            onClicked: root.invoke(root.running ? "pause" : "start")
         }
+    }
+
+    function cycle(step: int): void {
+        invoke("toggle");
     }
 
     function invoke(action: string, text = ""): void {

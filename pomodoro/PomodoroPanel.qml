@@ -54,7 +54,7 @@ ColumnLayout {
                     objectName: "mode-" + modelData.id
                     text: modelData.label
                     selected: root.service.mode === modelData.id
-                    enabled: !root.service.busy
+                    enabled: !root.service.busy && !root.service.modeLocked
                     Accessible.selected: selected
                     onClicked: root.service.invoke(modelData.id)
                 }
@@ -68,27 +68,10 @@ ColumnLayout {
         theme: root.theme
     }
 
-    RowLayout {
+    PomodoroControls {
         Layout.alignment: Qt.AlignHCenter
-        spacing: 8
-        ActionButton {
-            text: qsTr("Reset")
-            enabled: !root.service.busy && root.service.total > 0
-            onClicked: root.service.invoke("reset")
-        }
-        ActionButton {
-            objectName: "toggleTimer"
-            Layout.preferredWidth: 90
-            text: root.service.running ? qsTr("Pause") : root.service.remaining < root.service.total ? qsTr("Resume") : qsTr("Start")
-            emphasized: true
-            enabled: !root.service.busy && root.service.remaining > 0
-            onClicked: root.service.invoke(root.service.running ? "pause" : "start")
-        }
-        ActionButton {
-            text: root.service.mode === "timer" ? qsTr("+1 min") : qsTr("Skip")
-            enabled: !root.service.busy && root.service.total > 0
-            onClicked: root.service.invoke(root.service.mode === "timer" ? "add-minute" : "skip")
-        }
+        service: root.service
+        theme: root.theme
     }
 
     RowLayout {
