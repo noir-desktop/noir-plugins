@@ -3,6 +3,6 @@
 # folder without a vendored submodule. (No trailing slash: the link itself
 # is a symlink, not a directory.)
 ai-usage/noir-ui
+cava-visualizer/noir-ui
 umbriel-scratchpad/noir-ui
-
 pomodoro/noir-ui
