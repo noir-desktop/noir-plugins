@@ -42,8 +42,8 @@ Scope {
     current: root.barProvider
   }, root.nowMs)
   readonly property int widgetRows: root.widgetData.text !== "" ? 1 : Math.min(3, Math.max(1, root.widgetData.rows.length))
-  // WidgetCard draws no title row, only 16 px padding: 32 + tabs 36 + gap 8 + 40 per row.
-  readonly property int widgetHeight: 76 + 40 * root.widgetRows
+  // WidgetCard draws no title row, only 16 px padding: 32 + tabs 36 + (40 + gap 8) per row.
+  readonly property int widgetHeight: 68 + 48 * root.widgetRows
   readonly property bool widgetInteractive: true
   property Component widgetComponent: UsageWidget {
     service: root
