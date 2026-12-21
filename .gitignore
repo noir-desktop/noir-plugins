@@ -1,0 +1,6 @@
+# Shell-managed links: on every rescan the shell points <plugin>/noir-ui
+# at its own noir-ui copy, so QML imports keep resolving inside the plugin
+# folder without a vendored submodule. (No trailing slash: the link itself
+# is a symlink, not a directory.)
+ai-usage/noir-ui
+umbriel-scratchpad/noir-ui

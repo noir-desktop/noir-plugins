@@ -24,10 +24,10 @@ The `umbriel-scratchpad` plugin is native QML and requires Umbriel 1.1 or newer.
 
 Requires [Noir Shell](https://github.com/noir-desktop/noir-shell) (`apiVersion: 1` plugin host) and Python 3.10 or newer. Pomodoro requires the Noir Shell host with action and countdown support. Plugin settings require the Noir Shell release that includes per-plugin settings. Install `notify-send` to receive completion notifications.
 
-Clone the repository with its Noir UI submodule and symlink a plugin folder into your Noir Shell plugins directory:
+Clone the repository and symlink a plugin folder into your Noir Shell plugins directory:
 
 ```bash
-git clone --recurse-submodules https://github.com/noir-desktop/noir-plugins.git
+git clone https://github.com/noir-desktop/noir-plugins.git
 mkdir -p "${XDG_CONFIG_HOME:-$HOME/.config}/noir-shell/plugins"
 ln -s "$PWD/noir-plugins/hello-world" "${XDG_CONFIG_HOME:-$HOME/.config}/noir-shell/plugins/hello-world"
 ```
@@ -108,7 +108,7 @@ For a long-running service or custom panel, set `kind` to `"qml"` in the manifes
 
 Expose optional `barIcon`, `barText`, `barColor`, `barProgress` (0 to 1), `barOpacity`, `barDescription`, and `tooltipRows` for the bar. A `cycle(step)` method supports middle-click and arrow-key cycling. Expose `panelWidth` and `panelComponent` (a QML Component containing the panel body) for the panel. The host provides `panelOpen` if the body declares it. Use the supplied theme object for colors.
 
-Native plugins keep their Noir UI dependency inside the plugin folder (for example `ai-usage/noir-ui`), because the host installs each plugin folder on its own: every QML import must resolve inside it.
+Native plugins import Noir UI through the `noir-ui` link the host keeps inside the plugin folder: on every rescan the shell points `<plugin>/noir-ui` at its own Noir UI copy, so every QML import still resolves inside the plugin folder. Never vendor Noir UI inside a plugin; a real `noir-ui` file or directory owned by you always wins over the host link.
 
 ### Settings
 
@@ -139,7 +139,7 @@ AI Usage is a native QML plugin. It runs in the shell process only while enabled
 
 Umbriel Scratchpad runs `umbriel subscribe windows` and `umbriel msg scratchpad-toggle <name>` with fixed arguments. It reads window titles and app ids only to display the panel and stores no scratchpad state or window data.
 
-Recursive clones fetch each plugin's Noir UI dependency from `noir-desktop/noir-ui` into the plugin folder (for example `ai-usage/noir-ui`).
+Noir UI comes from the shell: the host links its own copy into each native plugin folder, so plugins never vendor it. The icon names in `NoirUi.Icon` resolve against that copy.
 
 ## Contributing
 
