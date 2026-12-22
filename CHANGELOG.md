@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.8.0](https://github.com/noir-desktop/noir-plugins/compare/v0.7.2...v0.8.0) (2026-12-22)
+
+
+### Features
+
+* **launcher:** answer /task and /note queries from tasks and notes ([e9bb6ad](https://github.com/noir-desktop/noir-plugins/commit/e9bb6ad30165c5fa4c64a29e3a484aeaff0c1dbf))
+* **notes:** add notes plugin with store, card, editor and bar panel ([b3c5f12](https://github.com/noir-desktop/noir-plugins/commit/b3c5f12de0d10304908249fd21ff4b41a27c3a41))
+* **tasks:** add tasks plugin with store, card and bar panel ([1f4561d](https://github.com/noir-desktop/noir-plugins/commit/1f4561df9edc8dc1f547358056865357c6dadf19))
+
+
+### Bug Fixes
+
+* **notes:** align widget layout, notebook tabs and bar panel ([f581892](https://github.com/noir-desktop/noir-plugins/commit/f581892e31ccc9f92d65bd1f32009671d9c9f642))
+* **plugins:** let tasks and notes panels own their header ([00609cb](https://github.com/noir-desktop/noir-plugins/commit/00609cbeb1fd99f479d63b3b4191c9ac67a07ec8))
+* **tasks:** align widget layout, add inline edit and footer input ([5b5ba13](https://github.com/noir-desktop/noir-plugins/commit/5b5ba13085fe5db4b46eb6d25d32292989390500))
+
 ## [0.7.2](https://github.com/noir-desktop/noir-plugins/compare/v0.7.1...v0.7.2) (2026-12-22)
 
 
