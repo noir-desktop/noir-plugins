@@ -308,7 +308,9 @@ Item {
                                 Layout.preferredWidth: 8
                                 Layout.preferredHeight: 8
                                 radius: 4
-                                color: chip.listIndex < 0 ? root.theme.mutedForeground : root.theme[TasksLogic.dotColor(chip.listIndex)]
+                                color: chip.selected
+                                    ? root.theme.background
+                                    : (chip.listIndex < 0 ? root.theme.mutedForeground : root.theme[TasksLogic.dotColor(chip.listIndex)])
                             }
 
                             Text {
@@ -790,18 +792,33 @@ Item {
                     Layout.preferredHeight: 36
                     spacing: 12
 
-                    Rectangle {
-                        Layout.preferredWidth: 20
-                        Layout.preferredHeight: 20
-                        radius: 10
-                        color: root.theme.primary
+                    Controls.CheckBox {
+                        id: reopenBox
+                        padding: 0
+                        implicitWidth: 20
+                        implicitHeight: 20
+                        checked: true
+                        focusPolicy: Qt.StrongFocus
+                        Accessible.name: qsTr("Reopen task %1").arg(doneRow.modelData.title)
+                        onClicked: root.service.invoke("toggle", { id: doneRow.modelData.id })
+                        HoverHandler {
+                            cursorShape: Qt.PointingHandCursor
+                        }
+                        indicator: Rectangle {
+                            implicitWidth: 20
+                            implicitHeight: 20
+                            radius: 10
+                            color: reopenBox.hovered ? Qt.lighter(root.theme.primary, 1.1) : root.theme.primary
+                            border.width: reopenBox.visualFocus ? 2 : 0
+                            border.color: root.theme.foreground
 
-                        NoirUi.Icon {
-                            anchors.centerIn: parent
-                            width: 12
-                            height: 12
-                            name: "check"
-                            tint: root.theme.background
+                            NoirUi.Icon {
+                                anchors.centerIn: parent
+                                width: 12
+                                height: 12
+                                name: "check"
+                                tint: root.theme.background
+                            }
                         }
                     }
 

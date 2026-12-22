@@ -438,7 +438,9 @@ Item {
                                 Layout.preferredWidth: 8
                                 Layout.preferredHeight: 8
                                 radius: 4
-                                color: notebookChip.notebookIndex < 0 ? root.theme.mutedForeground : root.theme[NotesLogic.dotColor(notebookChip.notebookIndex)]
+                                color: notebookChip.selected
+                                    ? root.theme.background
+                                    : (notebookChip.notebookIndex < 0 ? root.theme.mutedForeground : root.theme[NotesLogic.dotColor(notebookChip.notebookIndex)])
                             }
 
                             Text {
