@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.2](https://github.com/noir-desktop/noir-plugins/compare/v0.7.1...v0.7.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* **pomodoro:** scale countdown face with widget size ([0aae577](https://github.com/noir-desktop/noir-plugins/commit/0aae5770a8d72d6c7465bbef545738750ad21ea8))
+
 ## [0.7.1](https://github.com/noir-desktop/noir-plugins/compare/v0.7.0...v0.7.1) (2026-12-21)
 
 
