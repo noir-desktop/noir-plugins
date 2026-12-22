@@ -37,6 +37,7 @@ Scope {
     property Component panelComponent: NotesBody {
         service: root
         theme: root.theme
+        showTitle: false
     }
 
     readonly property int widgetWidth: 344
