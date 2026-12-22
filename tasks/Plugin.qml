@@ -33,10 +33,10 @@ Scope {
     readonly property string barText: root.openCount > 0 ? String(root.openCount) : ""
     readonly property string barDescription: qsTr("Tasks: %1 open").arg(root.openCount)
     readonly property int panelWidth: 344
+    readonly property bool panelShowsHeader: true
     property Component panelComponent: TasksBody {
         service: root
         theme: root.theme
-        showTitle: false
     }
 
     readonly property int widgetWidth: 344

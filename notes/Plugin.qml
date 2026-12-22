@@ -34,10 +34,10 @@ Scope {
     readonly property string barText: ""
     readonly property string barDescription: qsTr("Notes: %1 notes").arg(root.notesCount)
     readonly property int panelWidth: 344
+    readonly property bool panelShowsHeader: true
     property Component panelComponent: NotesBody {
         service: root
         theme: root.theme
-        showTitle: false
     }
 
     readonly property int widgetWidth: 344
