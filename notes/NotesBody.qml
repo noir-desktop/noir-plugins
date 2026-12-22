@@ -113,6 +113,46 @@ Item {
         }
 
         Controls.AbstractButton {
+            id: refreshButton
+            implicitWidth: 32
+            implicitHeight: 32
+            Layout.preferredWidth: 32
+            Layout.preferredHeight: 32
+            Layout.minimumWidth: 32
+            Layout.maximumWidth: 32
+            Layout.minimumHeight: 32
+            Layout.maximumHeight: 32
+            padding: 0
+            focusPolicy: Qt.StrongFocus
+            Accessible.name: qsTr("Refresh notes")
+            onClicked: root.applyFilters()
+            Keys.onReturnPressed: clicked()
+            Keys.onEnterPressed: clicked()
+            HoverHandler {
+                cursorShape: Qt.PointingHandCursor
+            }
+            contentItem: Item {
+                implicitWidth: 32
+                implicitHeight: 32
+                NoirUi.Icon {
+                    anchors.centerIn: parent
+                    width: 16
+                    height: 16
+                    name: "refresh-cw"
+                    tint: root.theme.foreground
+                }
+            }
+            background: Rectangle {
+                implicitWidth: 32
+                implicitHeight: 32
+                radius: 8
+                color: refreshButton.hovered ? root.theme.elevated : root.theme.surface
+                border.width: refreshButton.visualFocus ? 2 : 1
+                border.color: refreshButton.visualFocus ? root.theme.primary : root.theme.border
+            }
+        }
+
+        Controls.AbstractButton {
             id: categoriesButton
             implicitWidth: 32
             implicitHeight: 32

@@ -23,12 +23,27 @@ Item {
     property bool listInputVisible: false
     property bool completedOpen: false
     property int editingTaskId: -1
+    property var activeEditField: null
     property bool scrollToEndPending: false
 
     width: parent ? parent.width : 344
     implicitWidth: 344
     implicitHeight: 388
     height: parent && parent.height > 0 ? parent.height : implicitHeight
+
+    TapHandler {
+        enabled: root.editingTaskId >= 0 && root.activeEditField !== null
+        onTapped: eventPoint => {
+            const field = root.activeEditField;
+            if (!field) {
+                return;
+            }
+            const pt = root.mapToItem(field, eventPoint.position.x, eventPoint.position.y);
+            if (pt.x < 0 || pt.y < 0 || pt.x > field.width || pt.y > field.height) {
+                field.commitEdit();
+            }
+        }
+    }
 
     Connections {
         target: root.service
@@ -101,6 +116,46 @@ Item {
                 font.underline: clearDoneButton.hovered || clearDoneButton.visualFocus
             }
             background: Item {}
+        }
+
+        Controls.AbstractButton {
+            id: refreshButton
+            implicitWidth: 32
+            implicitHeight: 32
+            Layout.preferredWidth: 32
+            Layout.preferredHeight: 32
+            Layout.minimumWidth: 32
+            Layout.maximumWidth: 32
+            Layout.minimumHeight: 32
+            Layout.maximumHeight: 32
+            padding: 0
+            focusPolicy: Qt.StrongFocus
+            Accessible.name: qsTr("Refresh tasks")
+            onClicked: root.service.refresh()
+            Keys.onReturnPressed: clicked()
+            Keys.onEnterPressed: clicked()
+            HoverHandler {
+                cursorShape: Qt.PointingHandCursor
+            }
+            contentItem: Item {
+                implicitWidth: 32
+                implicitHeight: 32
+                NoirUi.Icon {
+                    anchors.centerIn: parent
+                    width: 16
+                    height: 16
+                    name: "refresh-cw"
+                    tint: root.theme.foreground
+                }
+            }
+            background: Rectangle {
+                implicitWidth: 32
+                implicitHeight: 32
+                radius: 8
+                color: refreshButton.hovered ? root.theme.elevated : root.theme.surface
+                border.width: refreshButton.visualFocus ? 2 : 1
+                border.color: refreshButton.visualFocus ? root.theme.primary : root.theme.border
+            }
         }
 
         Controls.AbstractButton {
@@ -605,21 +660,40 @@ Item {
                             border.width: 1
                             border.color: root.theme.primary
                         }
+                        property bool cancelled: false
                         onVisibleChanged: {
                             if (visible) {
+                                cancelled = false;
+                                root.activeEditField = editTaskField;
                                 text = row.modelData.title;
                                 forceActiveFocus();
                                 selectAll();
+                            } else if (root.activeEditField === editTaskField) {
+                                root.activeEditField = null;
                             }
                         }
-                        onAccepted: {
+                        Connections {
+                            target: editTaskField.Window.window
+                            function onActiveChanged(): void {
+                                if (editTaskField.Window.window && !editTaskField.Window.window.active
+                                    && root.editingTaskId === row.modelData.id) {
+                                    editTaskField.commitEdit();
+                                }
+                            }
+                        }
+                        function commitEdit(): void {
+                            if (cancelled) {
+                                return;
+                            }
                             const trimmed = text.trim();
                             if (trimmed !== "" && trimmed !== row.modelData.title) {
                                 root.service.invoke("update", { id: row.modelData.id, title: trimmed });
                             }
                             root.editingTaskId = -1;
                         }
+                        onAccepted: commitEdit()
                         Keys.onEscapePressed: {
+                            cancelled = true;
                             root.editingTaskId = -1;
                         }
                         onActiveFocusChanged: {
@@ -627,7 +701,7 @@ Item {
                                 root.service.widgetTyping = true;
                             } else {
                                 if (root.editingTaskId === row.modelData.id) {
-                                    root.editingTaskId = -1;
+                                    commitEdit();
                                 }
                                 if (!addField.activeFocus && !listNameInput.activeFocus) {
                                     root.service.widgetTyping = false;
