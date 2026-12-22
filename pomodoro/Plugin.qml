@@ -42,19 +42,25 @@ Scope {
     readonly property int widgetWidth: 272
     readonly property int widgetHeight: 260
     readonly property bool widgetInteractive: true
-    property Component widgetComponent: Column {
-        spacing: 12
-        width: root.widgetWidth - 32
+    property Component widgetComponent: Item {
+        id: widgetRoot
+
+        readonly property int controlsHeight: controls.implicitHeight
+        readonly property int availableFace: Math.max(96, Math.min(width, height - controlsHeight - 12))
 
         CountdownFace {
             anchors.horizontalCenter: parent.horizontalCenter
-            diameter: 180
+            anchors.top: parent.top
+            anchors.topMargin: Math.max(0, (widgetRoot.height - widgetRoot.controlsHeight - 12 - diameter) / 2)
+            diameter: widgetRoot.availableFace
             service: root
             theme: root.theme
         }
 
         PomodoroControls {
+            id: controls
             anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
             service: root
             theme: root.theme
         }

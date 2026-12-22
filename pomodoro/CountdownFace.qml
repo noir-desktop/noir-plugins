@@ -21,6 +21,8 @@ Item {
         onProgressChanged: requestPaint()
         onAccentChanged: requestPaint()
         onTrackChanged: requestPaint()
+        onWidthChanged: requestPaint()
+        onHeightChanged: requestPaint()
         onPaint: {
             const ctx = getContext("2d");
             ctx.reset();
