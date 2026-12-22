@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.8.1](https://github.com/noir-desktop/noir-plugins/compare/v0.8.0...v0.8.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **tasks,notes:** add refresh button and save task edit on outside click ([3339fc3](https://github.com/noir-desktop/noir-plugins/commit/3339fc367096cb0d2d5a248ecb5b7db3938fa636))
+* **tasks,notes:** reopen done tasks and contrast selected chip dot ([723506a](https://github.com/noir-desktop/noir-plugins/commit/723506addb7a6a07ef306509e55843552c2fd371))
+
 ## [0.8.0](https://github.com/noir-desktop/noir-plugins/compare/v0.7.2...v0.8.0) (2026-12-22)
 
 
