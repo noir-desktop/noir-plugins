@@ -27,6 +27,7 @@ Store = _load_store()
 ACTIONS = {
     "refresh",
     "add",
+    "update",
     "toggle",
     "delete",
     "clear_done",
@@ -75,6 +76,14 @@ def invoke(action, request=None, data_dir=None):
         if len(title) > 200:
             raise ValueError("Invalid title")
         return db.add(title, list_name)
+    if action == "update":
+        task_id = request.get("id")
+        if type(task_id) is not int:
+            raise ValueError("Invalid id")
+        title = clean_text(request.get("title", "")) if isinstance(request.get("title"), str) else ""
+        if not title or len(title) > 200:
+            raise ValueError("Invalid title")
+        return db.update(task_id, title)
     if action in ("toggle", "delete"):
         task_id = request.get("id")
         if type(task_id) is not int:

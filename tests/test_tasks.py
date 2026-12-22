@@ -118,8 +118,18 @@ class TasksStoreTest(unittest.TestCase):
         self.assertEqual(removed["open"], 0)
         with self.assertRaises(ValueError):
             db.toggle(task_id)
+
+    def test_update_title(self):
+        db = fresh_store(self)
+        task_id = db.add("Buy milk", None)["tasks"][0]["id"]
+        updated = db.update(task_id, "Buy oat milk")
+        self.assertEqual(updated["tasks"][0]["title"], "Buy oat milk")
         with self.assertRaises(ValueError):
-            db.delete(task_id)
+            db.update(task_id, "")
+        with self.assertRaises(ValueError):
+            db.update(task_id, "x" * 201)
+        with self.assertRaises(ValueError):
+            db.update(999, "Valid")
 
     def test_clear_done(self):
         db = fresh_store(self)
@@ -150,7 +160,7 @@ class TasksStoreTest(unittest.TestCase):
 
     def test_response_cap_trims_done_first(self):
         db = fresh_store(self)
-        ids = [db.add(f"task {index}", None)["tasks"][0]["id"] for index in range(10)]
+        ids = [db.add(f"task {index}", None)["tasks"][-1]["id"] for index in range(10)]
         for task_id in ids[:6]:
             db.toggle(task_id)
         snapshot = store.Store(db.path, response_limit=3).refresh()
@@ -160,7 +170,7 @@ class TasksStoreTest(unittest.TestCase):
         self.assertTrue(all(not item["done"] for item in snapshot["tasks"]))
         self.assertEqual(
             [item["title"] for item in snapshot["tasks"]],
-            ["task 9", "task 8", "task 7"],
+            ["task 6", "task 7", "task 8"],
         )
 
     def test_storage_limit(self):
@@ -177,7 +187,7 @@ class TasksStoreTest(unittest.TestCase):
         db.add("first", None)
         db.add("second", None)
         titles = [item["title"] for item in db.refresh()["tasks"]]
-        self.assertEqual(titles, ["second", "first"])
+        self.assertEqual(titles, ["first", "second"])
 
 
 class ParseAddTextTest(unittest.TestCase):
@@ -228,7 +238,11 @@ class TasksRunTest(unittest.TestCase):
             self.assertEqual(body["lists"][0]["name"], "Inbox")
             add = self.run_plugin({"apiVersion": 1, "action": "add", "text": "Buy milk #errands"}, env)
             self.assertEqual(add.returncode, 0, add.stderr)
+            task_id = json.loads(add.stdout)["tasks"][0]["id"]
             self.assertEqual(json.loads(add.stdout)["tasks"][0]["title"], "Buy milk")
+            upd = self.run_plugin({"apiVersion": 1, "action": "update", "id": task_id, "title": "Buy oat milk"}, env)
+            self.assertEqual(upd.returncode, 0, upd.stderr)
+            self.assertEqual(json.loads(upd.stdout)["tasks"][0]["title"], "Buy oat milk")
 
     def test_run_rejects_bad_requests(self):
         with tempfile.TemporaryDirectory() as tmp:

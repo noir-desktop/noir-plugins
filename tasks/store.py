@@ -84,7 +84,7 @@ class Store:
         ]
         rows = db.execute(
             "SELECT id, title, list_id, done, created_ms FROM tasks"
-            " WHERE done = 0 ORDER BY created_ms DESC, id DESC"
+            " WHERE done = 0 ORDER BY created_ms ASC, id ASC"
         ).fetchall()
         rows += db.execute(
             "SELECT id, title, list_id, done, created_ms FROM tasks"
@@ -165,6 +165,20 @@ class Store:
                     "UPDATE tasks SET done = 1, done_ms = ? WHERE id = ?",
                     (now_ms, task_id),
                 )
+            return self._snapshot(db)
+
+    def update(self, task_id, title):
+        self._require_int(task_id)
+        if not isinstance(title, str) or not title.strip() or len(title) > 200:
+            raise ValueError("Invalid title")
+        with closing(self._connect()) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            cursor = db.execute(
+                "UPDATE tasks SET title = ? WHERE id = ?",
+                (title.strip(), task_id),
+            )
+            if cursor.rowcount == 0:
+                raise ValueError("Unknown task")
             return self._snapshot(db)
 
     def delete(self, task_id):

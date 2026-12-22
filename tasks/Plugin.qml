@@ -36,6 +36,7 @@ Scope {
     property Component panelComponent: TasksBody {
         service: root
         theme: root.theme
+        showTitle: false
     }
 
     readonly property int widgetWidth: 344
