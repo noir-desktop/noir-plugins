@@ -7,6 +7,16 @@
   "kind": "qml",
   "surfaces": [
     "bar",
-    "widgets"
+    "widgets",
+    "launcher"
+  ],
+  "settings": [
+    {
+      "key": "command",
+      "type": "string",
+      "label": "Launcher command (typed after the slash)",
+      "default": "task",
+      "maxLength": 20
+    }
   ]
 }

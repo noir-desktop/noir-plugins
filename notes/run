@@ -5,7 +5,10 @@ import json
 import sqlite3
 import sys
 
-from notes import ACTIONS, invoke
+from notes import ACTIONS, invoke, launcher_activate, launcher_query
+
+LAUNCHER_ACTIONS = {"launcher.query": launcher_query,
+                    "launcher.activate": launcher_activate}
 
 
 def main():
@@ -18,9 +21,14 @@ def main():
         ):
             raise ValueError("Unsupported request")
         action = request.get("action")
-        if not isinstance(action, str) or action not in ACTIONS:
+        if not isinstance(action, str):
             raise ValueError("Unknown action")
-        print(json.dumps({"apiVersion": 1, **invoke(action, request)}))
+        if action in LAUNCHER_ACTIONS:
+            print(json.dumps(LAUNCHER_ACTIONS[action](request)))
+        elif action in ACTIONS:
+            print(json.dumps({"apiVersion": 1, **invoke(action, request)}))
+        else:
+            raise ValueError("Unknown action")
     except (ValueError, TypeError, OSError, sqlite3.Error):
         print("Notes request failed", file=sys.stderr)
         return 1
