@@ -14,6 +14,8 @@ Noir Shell users who want a custom bar widget often dig through host internals t
 | `ai-usage` | `local.ai-usage` | AI provider quota, resets, and usage windows for Claude, Codex, Antigravity, and Muse. |
 | `pomodoro` | `local.pomodoro` | Focus sessions, short and long breaks, and standalone countdown timers. |
 | `umbriel-scratchpad` | `local.umbriel-scratchpad` | Umbriel scratchpads that hold windows, with bar count and a toggle panel. |
+| `tasks` | `local.tasks` | To-do lists with a desktop card, a bar panel, and `/task` launcher rows to add and complete tasks. |
+| `notes` | `local.notes` | Notebook list with search and an inline editor, a bar panel, and `/note` launcher rows for quick notes. |
 | `clipboard` | `local.clipboard` | Search, copy, delete, or clear clipboard history in Noir Launcher. |
 | `obsidian-note` | `local.obsidian-note` | Search notes and create new notes through Obsidian. |
 | `translate` | `local.translate` | Translate search text and copy the result. |
@@ -60,6 +62,20 @@ Edit Pomodoro in the Pomodoro page in Noir Shell Settings. Settings are stored i
 Choose **Focus**, **Short break**, **Long break**, or **Timer** from the tabs. Mode tabs are locked while a countdown is running or paused. Reset, skip, or complete the current countdown to select another mode. Enter a duration such as `90s`, `10m`, `1h30`, or `1:30` in Timer mode, followed by an optional description. The last four timers are available when no timer is set. Add a minute to the current timer with **+1 min**.
 
 Add Pomodoro from the Widgets page to place a compact clock on the desktop. Both surfaces share the same countdown. The horizontal bar shows the countdown. Middle-click the Pomodoro bar item to start, pause, or resume the current countdown. The native QML panel shows the remaining time inside a circular progress indicator, including while paused. The plugin saves state between shell restarts and sends a desktop notification when a phase ends, if `notify-send` is available.
+
+### Tasks
+
+Link the `tasks` folder into the plugins directory, then enable **Tasks** in the Plugins settings. Add Tasks from the Widgets page to place its card on the desktop: the title row shows the task count and a Clear done link, chips filter by list with open counts, and the add field understands `#list` to file a task (`Buy milk #errands` creates the list on first use). Circle checkboxes complete tasks into the collapsible Completed section. The same body shows in the bar panel, which opens from the Tasks bar item (icon with the open count, tooltip `Tasks: N open`); a task added in the panel appears in the card and the other way round.
+
+From Noir Launcher, type `/task buy milk #errands` and press Enter to add the task, type `/task` to list open tasks, and complete or delete rows without leaving the launcher. The slash command is configurable: set the plugin `command` setting to answer a different command such as `/todo`.
+
+### Notes
+
+Link the `notes` folder into the plugins directory, then enable **Notes** in the Plugins settings. Add Notes from the Widgets page to place its card on the desktop: note rows show the title, the age, and a one-line preview. Chips filter by notebook, the search button opens a field that filters as you type, and pressing `+` opens the inline editor with the title focused. Edits save after a short idle delay and on back or Escape; the delete button asks for confirmation in place. The same body shows in the bar panel, which opens from the Notes bar item (tooltip `Notes: N notes`).
+
+From Noir Launcher, type `/note call mum about dinner #home` and press Enter to create a quick note in the `home` notebook (created on first use); the note title derives from the first line of the text. Type `/note` to list recent notes, copy a row to the clipboard, or delete several notes in a row without leaving the launcher. Copying needs `wl-clipboard` (`wl-copy`) installed. The slash command is configurable through the plugin `command` setting. Neither plugin needs changes in Noir Launcher itself: the launcher forwards every query to enabled providers, and the slash keeps these rows out of general search.
+
+User content lives in `$XDG_DATA_HOME/noir-shell/tasks/tasks.sqlite3` (default `~/.local/share/noir-shell/tasks/tasks.sqlite3`) and `$XDG_DATA_HOME/noir-shell/notes/notes.sqlite3`. Restarting the shell keeps every task and note.
 
 ### Umbriel Scratchpad
 
@@ -115,9 +131,15 @@ To build your own plugin, create a folder named `<id>` (lowercase letters, digit
 
 For a long-running service or custom panel, set `kind` to `"qml"` in the manifest and provide `Plugin.qml` in the plugin folder. The host instantiates it once when enabled and destroys it when disabled. Declare the required properties `pluginVersion` (string), `theme` (var), and `configDir` (string).
 
-Expose optional `barIcon`, `barText`, `barColor`, `barProgress` (0 to 1), `barOpacity`, `barDescription`, and `tooltipRows` for the bar. A `cycle(step)` method supports middle-click and arrow-key cycling. Expose `panelWidth` and `panelComponent` (a QML Component containing the panel body) for the panel. The host provides `panelOpen` if the body declares it. For the `widgets` surface, expose `widgetWidth` and `widgetHeight` (the card size in px) and `widgetComponent` (a QML Component with the card body); set `widgetInteractive` to `true` when the card needs clicks, since the default `false` leaves it click-through outside edit mode. Set `wantsSpectrum` to `true` and declare `property var spectrum` to receive the shell's 24-band Cava frame on every frame. Use the supplied theme object for colors.
+Expose optional `barIcon`, `barText`, `barColor`, `barProgress` (0 to 1), `barOpacity`, `barDescription`, and `tooltipRows` for the bar. A `cycle(step)` method supports middle-click and arrow-key cycling. Expose `panelWidth` and `panelComponent` (a QML Component containing the panel body) for the panel. The host provides `panelOpen` if the body declares it. For the `widgets` surface, expose `widgetWidth` and `widgetHeight` (the card size in px) and `widgetComponent` (a QML Component with the card body); set `widgetInteractive` to `true` when the card needs clicks, since the default `false` leaves it click-through outside edit mode. Set `widgetKeyboard` to `true` when the card needs typing: the host gives the card on-demand keyboard focus, so a click on a text field delivers key presses and Escape or a click elsewhere releases it. While a field has focus, set `widgetTyping` to `true`; on compositors that grant no on-demand focus to Bottom-layer windows the host raises that card window to the Top layer until `widgetTyping` returns to `false`. Set `wantsSpectrum` to `true` and declare `property var spectrum` to receive the shell's 24-band Cava frame on every frame. Use the supplied theme object for colors.
 
 Native plugins import Noir UI through the `noir-ui` link the host keeps inside the plugin folder: on every rescan the shell points `<plugin>/noir-ui` at its own Noir UI copy, so every QML import still resolves inside the plugin folder. Never vendor Noir UI inside a plugin; a real `noir-ui` file or directory owned by you always wins over the host link.
+
+### Using another backend
+
+Tasks and Notes keep a store boundary so a fork can point them at another backend (for example a personal API) without touching the QML. Each plugin holds two Python modules: `store.py` (the `Store` class with all SQL and the schema) and `tasks.py` / `notes.py` (request validation, response shaping, and the `invoke(action, request)` function used by `run`). `run` only validates the request envelope and calls the adapter module.
+
+The extension point is the `Store` methods (`refresh`, `add`, `toggle`, `delete`, `clear_done`, `add_list`, `delete_list` for tasks; `refresh`, `get`, `add`, `update`, `delete`, `add_notebook`, `delete_notebook` for notes) and the JSON actions they serve (`refresh`, `add`, `toggle`, `delete`, `clear_done`, `add_list`, `delete_list` for tasks; `refresh`, `get`, `add`, `update`, `delete`, `add_notebook`, `delete_notebook`, (`refresh`, `get`, `add`, `update`, `delete`, `add_notebook`, `delete_notebook`, plus `launcher.query` and `launcher.activate` for both). A fork keeps `run`, the JSON contract, and the QML unchanged and replaces only `store.py`. Keep the fork in its own repository and read credentials from the plugin settings or an environment file, never from source.
 
 ### Settings
 
@@ -141,6 +163,8 @@ The Translate provider sends query text to the Google Translate HTTPS endpoint a
 In Noir Shell, plugins are local executables that run with your user permissions only after you explicitly enable them in Settings. Discovery never executes `run`, and symlink targets must contain `manifest.json` and a user-owned executable `run`. Review any plugin before enabling it.
 
 Pomodoro stores its countdown state in SQLite under `$XDG_STATE_HOME/noir-shell/pomodoro/` (default `~/.local/state/noir-shell/pomodoro/`). It makes no network calls. It invokes `notify-send` with fixed arguments through the local desktop notification service on completion. The shell must be running and the plugin enabled to deliver timely notifications.
+
+Tasks and Notes make no network calls. Tasks stores to-do lists in SQLite under `$XDG_DATA_HOME/noir-shell/tasks/` (default `~/.local/share/noir-shell/tasks/`); Notes stores notebooks in SQLite under `$XDG_DATA_HOME/noir-shell/notes/`. Neither spawns a subprocess besides its own adapter, except that copying a note runs `wl-copy` with fixed arguments and the note body on stdin. Every user string renders as plain text.
 
 Plugin settings files hold no secrets and are parsed as data. AI Usage writes only `ai-usage.json`, once to migrate valid legacy `ai_usage` values, and never edits `config.json` after that. Host settings are passed to adapter stdin as one JSON object and never interpolated into a shell command.
 
