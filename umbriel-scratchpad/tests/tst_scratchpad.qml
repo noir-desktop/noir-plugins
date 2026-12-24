@@ -57,6 +57,13 @@ TestCase {
     compare(Scratchpad.listScratchpads(windows).map(entry => entry.name).join(","), "alpha,zeta");
   }
 
+  function test_expand_in_bar_defaults_to_expanded() {
+    verify(Scratchpad.shouldExpandBar({}));
+    verify(Scratchpad.shouldExpandBar(undefined));
+    verify(Scratchpad.shouldExpandBar({expand_in_bar: true}));
+    verify(!Scratchpad.shouldExpandBar({expand_in_bar: false}));
+  }
+
   function test_name_and_bar_text() {
     verify(Scratchpad.isValidName("whatsapp"));
     verify(Scratchpad.isValidName("youtube-music"));

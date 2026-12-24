@@ -70,6 +70,11 @@ function barText(list) {
   return Array.isArray(list) && list.length > 0 ? String(list.length) : "";
 }
 
+function shouldExpandBar(settings) {
+  return !(settings && typeof settings === "object" &&
+    settings.expand_in_bar === false);
+}
+
 function describe(list, available) {
   if (available === false) {
     return "Umbriel unavailable";

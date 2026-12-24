@@ -12,6 +12,7 @@ Scope {
   required property string pluginVersion
   required property var theme
   required property string configDir
+  property var settings: ({})
 
   property var windows: []
   property var scratchpads: []
@@ -19,6 +20,18 @@ Scope {
   property bool streamStarted: false
   property bool outageLogged: false
   property bool processRequested: false
+
+  readonly property bool expandInBar: Scratchpad.shouldExpandBar(root.settings)
+
+  Component {
+    id: expandedBarComponent
+
+    ScratchpadBar {
+      service: root
+      theme: root.theme
+    }
+  }
+  readonly property Component barComponent: root.expandInBar ? expandedBarComponent : null
 
   readonly property string barText: root.available
     ? Scratchpad.barText(root.scratchpads)

@@ -4,5 +4,8 @@
   "name": "Umbriel Scratchpad",
   "version": "0.1.0",
   "icon": "app-window",
-  "kind": "qml"
+  "kind": "qml",
+  "settings": [
+    {"key": "expand_in_bar", "type": "boolean", "label": "Show every app in the bar", "default": true}
+  ]
 }

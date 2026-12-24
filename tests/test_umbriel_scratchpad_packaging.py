@@ -37,7 +37,12 @@ class UmbrielScratchpadPackagingTest(unittest.TestCase):
 
     def test_plugin_icons_resolve(self):
         used = set()
-        for path in (PLUGIN / "Plugin.qml", PLUGIN / "ScratchpadPanel.qml"):
+        for path in (
+            PLUGIN / "Plugin.qml",
+            PLUGIN / "ScratchpadPanel.qml",
+            PLUGIN / "ScratchpadBar.qml",
+            PLUGIN / "ScratchpadAppIcon.qml",
+        ):
             used |= set(ICON_NAME_RE.findall(path.read_text()))
         if not SHELL_ICONS.is_dir():
             self.skipTest("no sibling noir-shell checkout with noir-ui icons")
