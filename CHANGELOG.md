@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.0](https://github.com/noir-desktop/noir-plugins/compare/v0.8.1...v0.9.0) (2026-12-24)
+
+
+### Features
+
+* **umbriel-scratchpad:** show one bar icon per scratchpad ([1ca6647](https://github.com/noir-desktop/noir-plugins/commit/1ca664712837f45c26ae1e4f98f8b75def52ba7b))
+
 ## [0.8.1](https://github.com/noir-desktop/noir-plugins/compare/v0.8.0...v0.8.1) (2026-12-22)
 
 
