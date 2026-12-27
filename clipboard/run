@@ -10,6 +10,19 @@ def command(args, data=b""):
     return subprocess.run(args, input=data, capture_output=True, check=True, timeout=4).stdout
 
 
+def copy(args, data):
+    """Hand data to wl-copy, which stays alive to serve the selection, so never wait on its pipes."""
+    child = subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL,
+                             stderr=subprocess.DEVNULL, start_new_session=True)
+    child.stdin.write(data)
+    child.stdin.close()
+    try:
+        if child.wait(timeout=1) != 0:
+            raise subprocess.SubprocessError("wl-copy failed")
+    except subprocess.TimeoutExpired:
+        pass
+
+
 def entries():
     result = {}
     for raw in command(["cliphist", "list"]).splitlines():
@@ -51,7 +64,7 @@ def activate(identifier, action):
         return {"ok": True, "close": False}
     if action == "paste":
         data = command(["cliphist", "decode"], raw)
-        command(["wl-copy"] if value.startswith("[[ binary data ") else ["wl-copy", "-n"], data)
+        copy(["wl-copy"] if value.startswith("[[ binary data ") else ["wl-copy", "-n"], data)
         return {"ok": True}
     return {"ok": False, "message": "Unknown action"}
 

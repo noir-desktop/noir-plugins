@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 import subprocess
 import tempfile
+import time
 import unittest
 
 PLUGIN = Path(__file__).resolve().parents[1] / 'clipboard'
@@ -49,3 +50,20 @@ Path(os.environ["TEST_ROOT"], "copy").write_text(sys.stdin.read())
         self.assertEqual((self.root / "copy").read_text(), "hello world")
         self.assertTrue(self.call("launcher.activate", query="", itemId="clear", actionId="clear")["ok"])
         self.assertEqual((self.root / "action").read_text(), "wipe:")
+
+    def test_paste_returns_while_wl_copy_keeps_serving_in_the_background(self):
+        self.fake("cliphist", """import sys
+if sys.argv[1] == "list": print("1\\thello world")
+else: print("hello world", end="")
+""")
+        self.fake("wl-copy", """import os, subprocess, sys
+sys.stdin.read()
+subprocess.Popen(["sleep", "8"], stdout=sys.stdout, stderr=sys.stderr, start_new_session=True)
+""")
+        started = time.monotonic()
+        result = subprocess.run([str(PLUGIN / "run")], capture_output=True, text=True, env=self.env, timeout=7,
+                                input=json.dumps({"apiVersion": 1, "action": "launcher.activate", "query": "",
+                                                  "itemId": "1", "actionId": "paste"}))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(json.loads(result.stdout)["ok"])
+        self.assertLess(time.monotonic() - started, 2)
