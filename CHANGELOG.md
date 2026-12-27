@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.1](https://github.com/noir-desktop/noir-plugins/compare/v0.9.0...v0.9.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* **clipboard:** stop waiting on wl-copy pipes when copying an entry ([6781ed5](https://github.com/noir-desktop/noir-plugins/commit/6781ed52f68c6702bbc51762fb89310451c9e21a))
+
 ## [0.9.0](https://github.com/noir-desktop/noir-plugins/compare/v0.8.1...v0.9.0) (2026-12-24)
 
 
